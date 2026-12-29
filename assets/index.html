@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>游戏运营看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#151515;background:#f4f4f4;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1240px;padding:24px 36px 48px;margin:auto}button,input,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #dcdcdc;border-radius:10px;padding:8px 13px;background:white}button:hover,select:hover{background:#eaeaea}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b5b5b5}button.on{color:#fff;background:#1c1c1c;border-color:#1c1c1c}button:disabled{opacity:.55}header,.bar,.line,nav,.tabs,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar,.line{justify-content:space-between}header{border-bottom:1px solid #dcdcdc;padding-bottom:17px}.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}.logo{display:grid;place-items:center;border-radius:14px;width:40px;height:40px;background:#1c1c1c;color:white}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:20px}h3{font-size:16px}.muted,small,footer{color:#616161;font-size:12px}nav button,.tabs button{background:transparent;border-color:transparent;font-weight:550;padding:7px 13px}nav{gap:3px}.bar{margin:23px 0 16px}.tabs{gap:3px;padding:3px;background:#e8e8e8;border-radius:12px}.tabs button{font-size:13px}.card,.metric,.hero,.panel{border:1px solid #e2e2e2;border-radius:18px;background:#fff;overflow:hidden}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}.metric,.card,.panel{padding:17px 20px}.metric:first-child{background:#1a1a1a;color:white}.metric:first-child small{color:#dddddd}.num{font-size:30px;font-weight:680;display:block;line-height:1.25;letter-spacing:-1px;margin:6px 0}.hero{display:grid;grid-template-columns:43% 57%;background:#fff;align-items:stretch}.art{position:relative;min-height:232px}.art img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 55%}.art span{position:absolute;top:16px;left:15px;background:#eeeeee;color:#1d1d1d;padding:5px 11px;font-weight:650;font-size:12px;border-radius:20px}.detail{padding:21px 25px;align-self:center}.detail h2{font-size:24px}.detail select{max-width:49%;font-size:13px;padding:6px}.tag{background:#ececec;color:#212121;padding:4px 10px;border-radius:20px;white-space:nowrap;font-size:12px;font-weight:600}.pending{background:#f1f1f1;color:#555555}.off{background:#efefef;color:#515151}.mini{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0;gap:5px}.mini b{display:block;font-size:22px;line-height:1.3;letter-spacing:-.8px}.ins{padding:11px 13px;border-radius:10px;background:#f4f4f4;font-size:13px}.panel{margin:16px 0}.panel .bar{margin:0 0 12px}.scroller{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #ececec}th{background:#f6f6f6;font-weight:550;font-size:12px;color:#555555}th:first-child,td:first-child{text-align:left;padding-left:8px}tbody tr:hover,tr.sel{background:#f5f5f5}td a,a{color:#202020;text-underline-offset:3px;text-decoration-thickness:1px}td button{border:none;background:none;text-align:left;padding:2px 0;font-weight:600}.rank{display:inline-block;color:#727272;width:27px;font-size:12px}.meter{display:inline-block;width:65px;height:6px;border-radius:8px;background:#ededed;overflow:hidden;margin:0 10px 2px 0}.meter i{display:block;height:100%;background:#6e6e6e}.sel .meter i{background:#989898}input{width:150px;cursor:text}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{display:flex;flex-direction:column;gap:10px}.card p{font-size:14px}.card .line:last-child{margin-top:auto}.card a{font-size:13px}.pick{border:0;background:#f0f0f0;color:#212121;padding:7px 12px;font-size:13px}.sub{margin:7px 0 16px}.monitor{margin-top:12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.monitor span{font-size:13px}footer{margin:20px 0}details{padding:13px 0;border-top:1px solid #dbdbdb}summary{cursor:pointer;font-weight:650;font-size:14px;color:#232323}li{margin:6px 0}.right{text-align:right}.flag{font-size:12px;color:#585858}.empty{text-align:center;padding:36px 4px}.subhead{margin:18px 0 9px}.kicker{font-size:12px;font-weight:600;color:#5f5f5f;margin-bottom:4px}.hero.compact{grid-template-columns:1fr}.compact .art{display:none}.compact .detail{width:100%}.compact .detail .mini{grid-template-columns:repeat(3,1fr)}#notice{font-size:12px;color:#4f4f4f}.focusbar{display:flex;gap:12px;align-items:center}.focusbar h2{line-height:1.3}#export{font-size:13px}.narrow{max-width:100%}
+@media(max-width:800px){main{padding:16px}.metrics{grid-template-columns:repeat(2,1fr);gap:9px}.num{font-size:25px}.metric,.panel,.card,.detail{padding:14px}.hero,.grid{grid-template-columns:1fr}.hero .art{min-height:0;aspect-ratio:2.33}.art img{object-position:50% 64%}.bar{margin:16px 0 10px}.mini b{font-size:19px}.mini small{font-size:11px}h1{font-size:25px}header .right{width:100%;text-align:left}nav{order:3}.detail h2{font-size:20px}.tabs button,nav button{padding:6px 9px}.meter{display:none}.tools{gap:6px}.tools input{width:128px}.tools select{max-width:135px}.tools>*{font-size:12px}th,td{padding:9px 8px}.scroller td:first-child,.scroller th:first-child{position:sticky;left:0;background:#fff;max-width:145px;white-space:normal;min-width:109px}.scroller td:first-child button{font-size:12px}.rank{display:none}.metric small{font-size:11px}.card p{font-size:13px}.detail select{max-width:48%}}
+.over{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:12px;margin-bottom:20px}.tile{background:white;text-align:left;border-radius:17px;border:1px solid #e0e0e0;display:flex;flex-direction:column;gap:8px;padding:17px;min-width:0}.tile:first-child{background:#191919;color:white}.tile:first-child small{color:#d3d3d3}.tile b{font-size:22px;letter-spacing:-.5px}.tile .line{width:100%}.tile strong{font-size:16px}.tile .val{margin-top:auto;line-height:1.35}.tile small{font-size:12px}.tile:hover{outline:2px solid #b0b0b0}.headnum{font-size:41px;line-height:1.1;letter-spacing:-1px}.smallnote{font-weight:400;font-size:14px}.pico{display:inline-flex;justify-content:center;align-items:center;border-radius:6px;padding:3px 7px;background:#eeeeee;color:#222222;font-size:12px;margin:2px 4px 2px 0;font-weight:600}.pico.n{color:#515151;background:#f2f2f2}.pico.x{color:#535353;background:#f1f1f1}.pico.d{color:#5d5d5d;background:#efefef}.listitem{display:grid;grid-template-columns:minmax(185px,1.8fr) minmax(215px,1.45fr) 1fr 1fr 1fr 24px;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid #eaeaea;border-radius:0;text-align:left;padding:13px 6px}.labelrow{font-size:12px;color:#626262;background:#f7f7f7;padding-block:9px}.itemtitle{display:flex;gap:9px;align-items:center;font-weight:600}.itemtitle i{font-size:12px;font-weight:500;color:#7c7c7c;font-style:normal;min-width:19px}.cell{text-align:right}.cell small{display:none}.cell b{font-size:15px}.arrow{text-align:right;color:#626262;font-size:18px}.opened{background:#f3f3f3}.more{background:#f6f6f6;border-radius:0 0 15px 15px;padding:13px;margin-bottom:12px}.sheet{border:1px solid #e4e4e4;border-radius:12px;padding:13px;background:white;margin-bottom:9px}.sheet:last-child{margin-bottom:0}.figs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:12px 0}.figs b{display:block;font-size:17px}.sheet .line{justify-content:flex-start;gap:8px}.sheet .line a{margin-left:auto;font-size:13px}.sheet p{font-size:13px;margin-top:8px}.sheet small{overflow-wrap:anywhere}.sheet a+a{margin-left:0}.explain{margin:12px 0;font-size:13px;color:#555555}.hgroup{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.hgroup .muted{font-size:13px}.summary{margin:16px 0 13px}.pnav{margin:20px 0 12px;display:flex;gap:4px;flex-wrap:wrap}.pnav button{border:none}.spotlight{background:#eeeeee;padding:14px 17px;border-radius:15px;display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:0}.spotlight .thumb{width:94px;aspect-ratio:1.55;object-fit:cover;border-radius:10px}.spotlight .arrow{margin-left:auto}.spotlight small{display:block}.spotlight strong{display:block;font-size:16px}.tools label{font-size:13px}.pillbtn{font-size:13px;color:#202020}.divider{margin-top:15px}.clipid{overflow-wrap:anywhere}.ranklist .listitem:hover{background:#f2f2f2}.summary .bar{margin:12px 0}.cold{margin-top:16px}.footnote{margin:9px 0;font-size:12px;color:#5d5d5d}#master{scroll-margin-top:8px}
+@media(max-width:930px){.listitem{grid-template-columns:1.5fr 1.7fr 1fr 1fr 1fr 16px;gap:7px}.over{grid-template-columns:repeat(3,1fr);gap:7px}.tile{padding:12px}.tile .line{gap:4px}.tile b{font-size:19px}.figs{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:710px){main{padding:12px}.brand{font-size:17px}.logo{height:33px;width:33px}.right#stamp{font-size:11px;width:auto}header{gap:8px;padding-bottom:11px}header nav{display:flex;width:100%;flex-wrap:nowrap;gap:3px;background:#e9e9e9;border-radius:10px;padding:3px}header nav button{flex:1;padding:6px 2px;font-size:13px}.over{grid-template-columns:1fr 1fr;margin-bottom:10px;gap:8px}.tile:first-child{grid-column:1/-1}.tile:first-child .val{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tile strong{font-size:14px}.tile{padding:13px;gap:6px}.tile small{font-size:11px}.headnum{font-size:32px}.smallnote{font-size:12px}.spotlight{gap:10px;padding:11px}.spotlight .thumb{width:62px;aspect-ratio:1}.spotlight strong{font-size:14px}.spotlight small{font-size:11px}.panel{padding:12px}.listitem{grid-template-columns:1fr 1fr 1fr 12px;gap:3px 5px;padding:12px 3px;align-items:center}.labelrow{display:none}.itemtitle{grid-column:1/4;grid-row:1;font-size:15px}.itemtitle i{min-width:13px}.arrow{grid-column:4;grid-row:1/3}.sites{grid-row:2;grid-column:1/4;margin-bottom:5px}.cell{grid-row:3;text-align:left;display:flex;gap:3px;flex-direction:column}.cell b{font-size:14px}.cell small{display:block;font-size:11px}.pico{font-size:11px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}.figs b{font-size:15px}.sheet .line{gap:6px}.sheet .line a{margin-left:0}.sheet{padding:10px}.more{padding:7px}.pnav button{font-size:12px;padding:7px 10px}.pnav{margin-top:12px}.tools input,.tools select{font-size:13px;padding:8px}.tools input{width:118px}.tools select{max-width:132px}.bar .muted{font-size:12px}#master .tools{display:grid;grid-template-columns:1fr 1fr;width:100%}#master .tools>*{width:100%;min-width:0;max-width:none}.summary{margin-top:13px}.summary .bar{gap:7px}.summary h1{font-size:22px}}
+#matrix.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.game-card{position:relative;min-width:0;perspective:1300px}
+.game-card .turn{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transition:transform .38s}
+.game-card.flipped .turn{transform:rotateY(180deg)}
+.game-card .side{grid-area:1/1;backface-visibility:hidden;border-radius:16px;border:1px solid #dedede;background:#fff;overflow:hidden;min-width:0}
+.game-card .front{cursor:pointer;display:flex;flex-direction:column}
+.game-card .back{transform:rotateY(180deg);padding:16px;cursor:pointer;background:#f4f4f4}
+.game-card img{width:100%;aspect-ratio:1.85;object-fit:cover;display:block}
+.game-card .info{display:flex;flex-direction:column;gap:12px;padding:16px;flex:1}
+.game-card h3{font-size:19px;overflow-wrap:anywhere}
+.game-card .sites{display:flex;gap:5px;flex-wrap:wrap}
+.game-card .figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.game-card .figs b{font-size:16px;overflow-wrap:anywhere}
+.game-card .flip-label{color:#1c1c1c;font-weight:650;margin-top:auto}
+.game-card .back .sheet{padding:12px;margin-top:10px;background:#fff;overflow-wrap:anywhere}
+.game-card .back .sheet .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-card .back .sheet .line{gap:6px}
+.game-card .advice{margin-top:12px;padding:12px;background:#f4f4f4;border-radius:12px}
+.game-card .back .line button{padding:6px 10px}
+.game-card .side:focus-visible{outline:3px solid #b5b5b5;outline-offset:2px}
+.game-card .front:hover{border-color:#1c1c1c}
+.game-card .promo{padding:12px;background:#fff;border-radius:12px;margin-top:10px}
+.game-card .promo p{margin-top:6px}
+.game-card .promo a{display:inline-block;padding:5px 0}
+.game-card .side[inert]{pointer-events:none}
+.game-card .back{overflow:auto;overscroll-behavior:contain}
+.game-card .back .line:first-child{position:relative}
+@media(max-width:500px){#master{padding:12px}.game-card .info{padding:12px}.game-card .figs b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.game-card .turn{transition:none}}
+
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.task{margin:12px 0 22px;display:flex;flex-direction:column;gap:10px}
+.task .row{margin-top:auto;justify-content:space-between}
+.task p{font-size:14px}.task .sub{font-size:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+td img,.pair img{width:52px;height:36px;object-fit:cover;border-radius:7px;vertical-align:middle}
+td img{margin-right:10px}tr:last-child td{border:0}tbody tr:hover{background:var(--paper)}
+dialog{width:min(660px,94vw);max-height:88vh;border:0;border-radius:18px;color:var(--ink);background:var(--white);padding:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#16383280}
+textarea{width:100%;min-height:165px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;color:inherit;background:var(--paper);margin:14px 0}
+pre{white-space:pre-wrap;font:inherit}dialog p,.panel p{margin:10px 0}
+:root{--ink:#151515;--line:#e2e2e2;--paper:#f4f4f4;--white:white;--muted:#616161;--teal:#1c1c1c}
+.sub{color:var(--muted);font-size:13px}
+.cta{color:white;background:#1c1c1c;border-color:#1c1c1c}
+.cta:hover{background:#191919}
+.task{padding:18px;border-radius:16px;background:white;border:1px solid var(--line);overflow-wrap:anywhere}
+.pair,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task .row{margin-top:auto}
+.task .row button{font-size:13px}
+.task .pair img{width:64px;height:44px}
+.game-card .side{overflow-wrap:anywhere}
+.game-card .front .figs{margin:4px 0}
+.game-card .back .sheet .figs{margin:10px 0}
+.game-card .back{max-height:none;min-height:0;overflow:auto}
+.game-card .turn{grid-template-rows:auto}
+.game-card .back{contain:size}
+.game-card .back .tools{margin-top:12px}
+.game-card .back .tools button{padding:6px 9px;font-size:13px}
+.game-card .back p{margin-top:6px;font-size:13px}
+
+.game-card .front .blank{background:#eeeeee;aspect-ratio:1.85;display:grid;place-items:center;color:#515151}
+.game-card .front .blank svg{width:54px;height:54px}
+.game-card .side:focus-visible{outline-offset:-3px}
+.game-card .back .advice{cursor:auto}
+.game-card .back .line:first-child h3{flex:1;min-width:0}
+#master .tools{justify-content:flex-end}
+#master .footnote{margin-bottom:14px}
+#master .bar{margin-bottom:6px}
+#master .tools select{max-width:170px}
+header .tools{font-size:12px}
+header .tools button{padding:6px 10px}
+.summary .bar{margin-top:8px}
+.summary .explain{margin:8px 0 14px}
+.scroll{overflow:auto}
+#nav button{white-space:nowrap}
+.tile .val{display:grid;gap:4px}
+.task .sub{margin:0}
+.task .pair img{object-fit:cover}
+@media(max-width:950px){.deck{grid-template-columns:1fr 1fr}header nav{order:3;width:100%;justify-content:center}}
+@media(max-width:710px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header .tools{gap:5px}#master .tools select{max-width:100%}.deck{grid-template-columns:1fr}.task{margin:0}.tile .val{display:grid}.tile:first-child .val{display:grid}.game-card .front .info{min-height:0}.game-card .back .sheet .figs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{flex-wrap:nowrap}.tabs button{white-space:nowrap;font-size:12px;padding:6px 7px}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#fff;max-width:135px;white-space:normal;min-width:110px}}
+
+body{background:#f7f7f5;color:#191919}
+:root{--ink:#191919;--line:#e5e5e3;--paper:#f7f7f5;--muted:#646464;--accent:#181818}
+.logo,button.on,.cta,.tile:first-child,.metric:first-child{background:#181818;color:#fff;border-color:#181818}
+.tile:first-child small,.metric:first-child small{color:#ddd}
+button:hover,select:hover,.spotlight,.tabs,.game-card .back{background:#efefed}
+button.on:hover,.cta:hover{background:#393939}
+.pico,.pico.x,.pico.n,.pico.d,.tag{background:#eee;color:#343434}
+.pico.n{background:#dedede}.pico.x{background:#f5f5f5;border:1px solid #ddd}
+.game-card .advice{background:#fff;border:1px solid #ddd;border-left:3px solid #222}
+.game-card .flip-label,a,td a,.pillbtn{color:#171717}
+.game-card .front .info{min-height:0}
+.game-card .front .figs{margin:5px 0}
+.game-card .front .figs b{font-size:16px;white-space:nowrap;letter-spacing:-.4px}
+@media(max-width:380px){.game-card .front .figs b{font-size:14px}}
+.game-card .back .sheet .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-card .side{border-color:#e0e0de}
+.game-card .front:hover,.tile:hover{border-color:#222;outline-color:#222}
+.game-card .front .blank{background:#f2f2f0;color:#777}
+.game-card .front .blank svg{opacity:.8}
+.game-card .back .line:first-child button{flex-shrink:0}
+.game-card .back .tools{gap:7px}
+.game-card .side:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #555}
+#master .tools button{white-space:nowrap}
+#master .tools select{font-size:13px}
+.metric b{display:block;font-size:23px;margin-top:4px}
+.metric span{font-size:13px}
+#master .tools select{min-width:115px}
+.task .row,.task .pair{gap:8px}
+.task .row{justify-content:space-between}
+.task .pair{flex-wrap:nowrap}
+.task .pair div{min-width:0}
+.task .sub{margin:0}
+.task .pair img{flex-shrink:0}
+.task .row button{padding:7px 10px}
+.task .pair h3{font-size:17px}
+.task .pair small{display:block}
+.task .status{padding:10px 0;border-top:1px solid #eee}
+.footnote{line-height:1.8}
+header .tools{justify-content:flex-end}
+@media(max-width:1050px){header nav{order:3;width:100%;justify-content:center}}
+@media(max-width:710px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.game-card .front .info{min-height:0}.tools input,.tools select{max-width:100%}}
+
+/* warm editorial dashboard refresh */
+:root{
+  --ink:#20322e;
+  --line:#ded8ce;
+  --paper:#f3efe8;
+  --white:#fffdf9;
+  --muted:#6d746f;
+  --accent:#245d52;
+  --accent-strong:#173f38;
+  --accent-soft:#e2eee8;
+  --gold:#a56b3f;
+  --shadow:0 1px 2px rgba(42,38,31,.04),0 14px 34px rgba(42,38,31,.08);
+}
+body{background:var(--paper);color:var(--ink);background-image:radial-gradient(circle at 8% 0%,rgba(255,255,255,.78),transparent 30rem),radial-gradient(circle at 94% 8%,rgba(229,217,198,.34),transparent 26rem)}
+main{max-width:1280px}
+header{border-bottom-color:var(--line)}
+.logo,button.on,.cta,.tile:first-child,.metric:first-child{background:var(--accent);color:#fff;border-color:var(--accent)}
+.logo{box-shadow:0 7px 18px rgba(36,93,82,.18)}
+button,input,select{border-color:var(--line);background:rgba(255,253,249,.9)}
+button:hover,select:hover,.spotlight,.tabs,.game-card .back{background:#ebe6de}
+button.on:hover,.cta:hover{background:var(--accent-strong)}
+.card,.metric,.hero,.panel,.tile,.task,.game-card .side{background:var(--white);border-color:var(--line);box-shadow:var(--shadow)}
+.panel{background:rgba(255,253,249,.8)}
+.metric:first-child,.tile:first-child{background:var(--accent-strong)}
+.pico,.tag{background:#ebe5dc;color:#30423d}
+.pico.n{background:#e5eee7}.pico.x{background:#f1e9df;border-color:#e2d3c4}.pico.d{background:#ede8e0}
+.game-card .front:hover,.tile:hover{border-color:var(--accent);outline-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 4px rgba(42,38,31,.04),0 18px 40px rgba(42,38,31,.11)}
+.game-card .front,.game-card .back,.tile,.task{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.game-card .back{background:#f8f4ee}
+.game-card .advice{background:#fffdf9;border-color:#e5ddd1;border-left-color:var(--gold)}
+.game-card .flip-label,a,td a,.pillbtn{color:var(--accent-strong)}
+.game-card .front .blank{background:#ebe6dd;color:#68726c}
+.tabs{background:#e9e3da}
+.tabs button.on{background:var(--accent);color:#fff}
+th{background:#f0ebe3;color:#5f6863}tbody tr:hover,tr.sel{background:#f4efe8}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.game-card .side:focus-visible{outline-color:var(--accent);box-shadow:0 0 0 3px rgba(36,93,82,.18)}
+.game-card .back .sheet{background:var(--white);border-color:var(--line)}
+.track-card .front{background:linear-gradient(145deg,#fffdf9 0%,#f7f1e8 100%)}
+.track-card .track-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.track-card .track-kicker{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent)}
+.track-card .track-kicker::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px}
+.track-card .track-copy{font-size:14px;color:#42504a;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.track-card .track-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e9e1d5;padding-top:11px;font-size:12px;color:var(--muted)}
+.track-card .track-foot strong{color:var(--ink)}
+.track-card .track-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.track-card .track-summary>div{padding:11px 10px;border:1px solid var(--line);border-radius:11px;background:#fbf8f3}
+.track-card .track-summary small{display:block;margin-bottom:4px}
+.track-card .track-summary b{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.track-card .progress{padding:12px;border-radius:12px;background:#edf2ee;margin:12px 0 14px}
+.track-card .progress .line{margin-bottom:8px}
+.track-card .progress strong{font-size:13px;color:var(--accent-strong)}
+.track-card .progressbar{height:7px;border-radius:99px;background:#d9e2dc;overflow:hidden;margin-bottom:7px}
+.track-card .progressbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),var(--accent));}
+.track-card .track-sheet{border-top:1px solid #e8dfd3;padding:12px 0}
+.track-card .track-sheet b{font-size:13px;color:var(--accent-strong)}
+.track-card .track-sheet p{margin-top:5px;color:#4d5752;line-height:1.55}
+.track-card .track-back-tools{margin-top:4px}
+.channel-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 18px}
+.channel-stat{padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.channel-stat b{display:block;font-size:26px;line-height:1.1;margin:5px 0;color:var(--accent-strong)}
+.channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 22px}
+.channel-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--white);box-shadow:0 8px 24px rgba(42,38,31,.05)}
+.channel-card .line{align-items:flex-start}
+.channel-card h3{font-size:16px}
+.channel-card .channel-status{font-size:12px;padding:4px 8px;border-radius:99px;background:#eee8de;color:#5c665f;white-space:nowrap}
+.channel-card .channel-status.connected{background:var(--accent-soft);color:var(--accent-strong)}
+.channel-card .channel-count{font-size:13px;color:var(--muted);margin:12px 0}
+.channel-card .channel-count strong{color:var(--ink)}
+.channel-card .tools{justify-content:flex-start}
+@media(max-width:850px){.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.channel-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:710px){.channel-grid{grid-template-columns:1fr}.channel-summary{gap:8px}.channel-stat{padding:12px 10px}.channel-stat b{font-size:22px}.track-card .track-summary{gap:6px}.track-card .track-summary>div{padding:9px 8px}}
+
+</style>
+<main><header><div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7Q14 5 22 7C25 9 28 23 23 22L18 18H10L5 22C0 23 3 9 6 7Z"/><path d="M7 12H12M9.5 9.5V14.5"/><circle cx="18" cy="13" r="1" stroke="#ffffff"/><circle cx="21" cy="10" r="1" stroke="#ffffff"/></svg></div>游戏运营看板</div><nav id="nav"></nav><div class="tools"><small id="stamp"></small><button id="sync">刷新数据</button></div></header>
+<div class="footnote" id="health"></div>
+<section id="root"></section>
+</main>
+<dialog id="modal"></dialog>
+<script id="snapshot" type="application/json">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById("snapshot").textContent)
+const $ = id=>document.getElementById(id)
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const fmt = v=>v==null?'—':v.toLocaleString('zh-CN')
+const missing = (v,label='待平台提供')=>v==null?label:fmt(v)
+const pct = v=>v==null?'—':(100*v).toFixed(1)+'%'
+const rate = m=>m.impressions && m.took!=null?m.took/m.impressions:null
+const sources = D.sources, tap = sources['TapTap Play']||{}
+const gameNames = D.channels.slice(0,14).map(c=>c[0])
+const socialPlatforms = D.channels.slice(14).map(c=>c[0])
+const sourceBase = p=>String(p||'').split('#',1)[0]
+const socialKeys = Object.keys(sources).filter(p=>socialPlatforms.includes(sourceBase(p)))
+const isSocialKey = p=>socialPlatforms.includes(sourceBase(p))
+const displayPlatform = p=>{const base=sourceBase(p), account=sources[p]?.account; return isSocialKey(p)&&account?base+' · '+account:base}
+const games = gameNames.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))
+const items = [...games,...socialKeys.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))]
+const tabs = ['游戏总览','平台数据','玩家评价','优化跟踪','账号运营','发布平台']
+const periods = {'1':'今天','7':'近 7 天','30':'近 30 天','all':'累计','24h':'发后 24 小时'}
+let view=0, day='7', platform='', query='', sort='coverage', cardMode=true, opened=-1
+const metrics = (m,fields)=>'<div class="metrics">'+fields.map(([label,v])=>'<div class="metric"><span>'+label+'</span><b>'+v+'</b></div>').join('')+'</div>'
+const action = (name,fn,cls='')=>'<button class="'+cls+'" data-act="'+fn+'">'+name+'</button>'
+const ref = (url,label='打开作品')=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':''
+const cover = r=>r.art?'<img alt="" src="'+esc(r.art)+'">':''
+const date = s=>esc(s?.through||'待接入')
+const fields = m=>[['曝光',fmt(m.impressions)],['玩家',fmt(m.players)],['游玩次数',fmt(m.uses)],['上手率',pct(rate(m))],['人均秒',fmt(m.mean)],['次日留存',pct(m.d1)],['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],['转发 / 分享',fmt(m.shares)],['评分',fmt(m.stars)],['评分人数',fmt(m.ratings)]]
+const key = r=>r.p+'/'+r.id
+const mFor = r=>r.periods[day]||{}
+const taskList = games.filter(r=>r.action && (D.changes[key(r)]||r.p!=='TapTap Play'||rate(r.periods[7]||{})<rate(tap.periods?.[7]||{}))).sort((a,b)=>(b.periods[7]?.impressions||0)-(a.periods[7]?.impressions||0))
+function tasks(list){
+ return list.map(r=>{
+  const m=r.periods[7]||{}, base=tap.periods?.[7]||{}, record=D.changes[key(r)]
+  const evidence=[m.impressions!=null?fmt(m.impressions)+' 次曝光':'',rate(m)!=null?'上手率 '+pct(rate(m)):'',m.mean!=null?'人均 '+fmt(m.mean)+' 秒':''].filter(Boolean).join(' · ')
+  const gap=r.p==="TapTap Play"&&rate(m)!=null&&rate(base)!=null?Math.round((rate(base)-rate(m))*m.impressions):0
+  return '<article class="task"><div class="pair">'+cover(r)+'<div><h3>'+esc(r.title)+'</h3><small>'+esc(r.p)+' · 近 7 天</small></div></div><div class="sub">'+evidence+'</div><p>'+esc(r.action)+'</p><small>'+esc(r.cost||'待评估')+(gap>0?' · 追平账号均值约多 '+gap+' 次上手曝光':'')+'</small><div class="status"><b>'+esc(record?.status||'待验证')+'</b><p>'+esc(r.target)+'</p></div><div class="row">'+action(record?'查看进展':'执行与复查','detail:'+items.indexOf(r))+action('交给 Cindy','send:'+items.indexOf(r),'cta')+'</div></article>'
+ }).join('')
+}
+function table(headers,rows){
+ return '<div class="scroll"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+const TAP='TapTap Play'
+const groups = new Map()
+for(const row of games){
+ const id=row.game||key(row)
+ if(!groups.has(id))groups.set(id,[])
+ groups.get(id).push(row)
+}
+const portfolio=[...groups.values()].map(rows=>({rows,main:rows[0]}))
+const duration=sec=>sec==null?'—':sec>=3600?Math.floor(sec/3600)+' 时 '+Math.floor(sec%3600/60)+' 分':sec>=60?Math.floor(sec/60)+' 分 '+Math.round(sec%60)+' 秒':Math.round(sec)+' 秒'
+const chip=p=>'<span class="pico '+(sourceBase(p)==='网易神游'?'n':sourceBase(p)==='小红书小工具'?'x':'')+'">'+esc(sourceBase(p)==='小红书小工具'?'小红书':displayPlatform(p))+'</span>'
+const fig=(label,v)=>'<div><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>'
+const channelsOf=g=>g.rows.map(r=>chip(r.p)).join('')
+const primary=g=>g.rows.find(r=>r.p===platform)||g.main
+const periodPicker=()=>'<div class="tabs">'+['1','7','30','all'].map(d=>action(periods[d],'days:'+d,d===day?'on':'')).join('')+'</div>'
+const icon=document.querySelector('.logo').innerHTML
+function sheet(r){
+ const m=mFor(r),s=sources[r.p]
+ const data=r.p===TAP?[
+  ['去重玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['观看人数',fmt(m.viewers)],
+  ['上手率',pct(rate(m))],['人均游玩',duration(m.mean)],['累计游玩',duration(m.play)],
+  ['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],
+  ['分享面板打开',fmt(m.shareOpens)],['复制链接',fmt(m.shareCopies)],['分享后试玩',fmt(m.sharePlayed)],
+  ['加载失败',fmt(m.fails)],['转发',fmt(m.shares)]
+ ]:r.p==='小红书小工具'?[
+  ['列表累计使用人数',missing(r.periods.all?.players)],['去重使用人数',fmt(m.players)],['使用次数',fmt(m.uses)],['次日留存',pct(m.d1)]
+ ]:fields(m)
+ return '<section class="sheet"><div class="line">'+chip(r.p)+ref(r.link,'打开游戏')+'</div>'+
+  '<div class="figs">'+data.map(pair=>fig(...pair)).join('')+'</div>'+
+  '<small>'+periods[day]+' · 截至 '+date(s)+' · '+esc(r.id)+'</small>'+
+  (r.note?'<p>'+esc(r.note)+'</p>':'')+(r.feedbackVerified===true&&r.feedback?'<p>玩家反馈（已核实）　'+esc(r.feedback)+'</p>':'')+
+  '<div class="tools">'+action('查看完整数据','detail:'+items.indexOf(r))+'</div></section>'
+}
+function reviewText(r){
+ const m=r.periods[7]||{}
+ return esc(r.review?.replace(/^上手率 .*? · /,'上手率 '+pct(rate(m))+'，同期账号 '+pct(rate(tap.periods?.[7]||{}))+' · '))
+}
+function advice(g){
+ const r=g.rows.find(x=>D.changes[key(x)])||g.rows.find(x=>x.action)||g.main
+ const id=items.indexOf(r),c=D.changes[key(r)],m=r.periods[7]||{}
+ const reason=r.action?esc(r.action):r.feedback?esc(r.feedback):m.impressions!=null&&m.took!=null?
+  '近 7 天 '+fmt(m.impressions)+' 次曝光，'+fmt(m.took)+' 次上手。'+(m.impressions<100?'先积累试玩反馈，再判断是否调整。':'继续观察上手率和人均时长。'):'先看平台数据和玩家反馈，再确定调整方向。'
+ return '<div class="advice"><b>下一步</b><p>'+reason+'</p>'+
+  (r.action?'<p class="muted">'+esc(r.cost)+' · '+reviewText(r)+'</p>':'')+
+  (c?'<p>'+esc(c.status||'观察中')+' · '+esc(c.date)+' 上线</p>':'')+
+  '<div class="tools">'+(r.action?action('优化跟踪','detail:'+id)+action('交给 Cindy','send:'+id,'cta'):action('查看数据','detail:'+id))+'</div></div>'
+}
+function gameCard(g){
+ const r=primary(g),m=mFor(r),info=g.main
+ const summary=r.p===TAP?
+  [['玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['总游玩',duration(m.play)]]:
+  r.p==='小红书小工具'?[['累计使用',missing(r.periods.all?.players)],['使用人数',fmt(m.players)],['使用次数',fmt(m.uses)]]:
+  [['玩家',fmt(m.players)],['游玩次数',fmt(m.uses)],['人均游玩',duration(m.mean)]]
+ const detail=r.p===TAP?'上手率 '+pct(rate(m))+' · '+fmt(m.likes)+' 赞 · '+fmt(m.comments)+' 评论':
+  '次日留存 '+pct(m.d1)+' · '+fmt(m.likes)+' 赞 · '+fmt(m.comments)+' 评论'
+ return '<article class="game-card" data-id="'+portfolio.indexOf(g)+'"><div class="turn">'+
+  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(info.title)+'，翻面查看" aria-expanded="false">'+
+  (info.art?'<img loading="lazy" alt="" src="'+esc(info.art)+'">':'<div class="blank" aria-hidden="true">'+icon+'</div>')+
+  '<div class="info"><h3>'+esc(info.title)+'</h3><div class="sites">'+channelsOf(g)+'</div>'+
+  '<div class="figs">'+summary.map(pair=>fig(...pair)).join('')+'</div><small>'+detail+'</small>'+
+  '<span class="flip-label">翻面看详情 ↻</span></div></div>'+
+  '<div class="side back" inert><div class="line"><h3>'+esc(info.title)+'</h3><button class="return">翻回 ↻</button></div>'+
+  (info.hint?'<p>'+esc(info.hint)+'</p>':'')+advice(g)+g.rows.map(sheet).join('')+'</div></div></article>'
+}
+function flipCard(event){
+ const card=event.target.closest('.game-card')
+ if (!card || event.target.closest('a,[data-act],.advice') || window.getSelection()?.toString())return
+ if(event.type==='keydown'){
+  if(event.key==='Escape' && card.classList.contains('flipped'))event.preventDefault()
+  else if(event.target.matches('.front') && ['Enter',' '].includes(event.key))event.preventDefault()
+  else return
+ }
+ const open=card.classList.toggle('flipped')
+ const front=card.querySelector('.front'),back=card.querySelector('.back')
+ front.inert=open
+ back.inert=!open
+ front.setAttribute('aria-expanded',String(open))
+ if(open)back.scrollTop=0
+ if(event.type==='keydown'||event.detail===0)(open?back.querySelector('button'):front).focus({preventScroll:true})
+}
+
+
+function filtered(){
+ const score=g=>{
+  const m=mFor(primary(g))
+  if(sort==='coverage')return g.rows.length
+  return (sort==='rate'?rate(m):m[sort])??-1
+ }
+ return portfolio.filter(g=>{
+  const match=platform==='multi'?g.rows.length>1:platform==='single'?g.rows.length===1:!platform||g.rows.some(r=>r.p===platform)
+  return match&&g.rows.some(r=>(r.title+' '+r.id+' '+r.p).toLowerCase().includes(query.trim().toLowerCase()))
+ }).sort((a,b)=>score(b)-score(a)||(mFor(primary(b)).players??-1)-(mFor(primary(a)).players??-1))
+}
+function matrix(){
+ const list=filtered(),panel=$('matrix')
+ $('qty').textContent=list.length+' 款'
+ $('dlall').disabled=!list.length
+ panel.classList.toggle('cards',cardMode)
+ panel.onclick=panel.onkeydown=cardMode?flipCard:null
+ if(!list.length){
+  panel.innerHTML='<p class="empty">'+(portfolio.length?'没有匹配的游戏，请调整关键词或平台。':'连接游戏账号后，即可查看作品。')+'</p>'
+  return
+ }
+ if(cardMode){
+  panel.innerHTML=list.map(gameCard).join('')
+  return
+ }
+ panel.innerHTML='<div class="listitem labelrow"><span>游戏</span><span>上线平台</span><span class="cell">玩家</span><span class="cell">曝光</span><span class="cell">人均游玩</span></div>'+
+  list.map((g,i)=>{
+   const m=mFor(primary(g)),idx=portfolio.indexOf(g),expanded=opened===idx
+   return '<button class="listitem '+(expanded?'opened':'')+'" aria-expanded="'+expanded+'" data-act="expand:'+idx+'"><span class="itemtitle"><i>'+(i+1)+'</i>'+esc(g.main.title)+'</span><span class="sites">'+channelsOf(g)+'</span>'+
+   [['玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['人均游玩',duration(m.mean)]].map(([k,v])=>'<span class="cell"><small>'+k+'</small><b>'+v+'</b></span>').join('')+
+   '<span class="arrow">'+(expanded?'−':'+')+'</span></button>'+(expanded?'<div class="more">'+g.rows.map(sheet).join('')+'</div>':'')
+  }).join('')
+}
+function exportMaster(){
+ const out=[['采集时间','数据截至','平台','作品 ID','游戏','统计窗口','玩家或使用人数','游玩或使用次数','曝光','上手曝光','上手率','人均秒','总游玩秒','点赞','评论','收藏','转发','次日留存','评分','评分人数','累计使用人数']]
+ for(const g of filtered())for(const r of g.rows){
+  const m=mFor(r),s=sources[r.p]
+  out.push([s.at,s.through,r.p,r.id,r.title,periods[day],m.players,m.uses,m.impressions,m.took,pct(rate(m)),m.mean,m.play,m.likes,m.comments,m.bookmarks,m.shares,pct(m.d1),m.stars,m.ratings,r.p==='小红书小工具'?r.periods.all?.players:null])
+ }
+ const csv=out.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
+ a.download='游戏分平台明细-'+D.updated.slice(0,10)+'.csv'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function summaryCard(p){
+ const rows=games.filter(r=>r.p===p),m=tap.periods?.[day]||{},r=rows[0],q=r?mFor(r):{}
+ let label=rows.length+' 款',desc='查看逐款数据'
+ if(!sources[p]?.at){label='待接入';desc='查看平台接入方式'}
+ else if(p===TAP){label=fmt(m.players)+' 位玩家';desc=fmt(m.impressions)+' 次曝光 · '+duration(m.play)+' 游玩'}
+ else if(p==='网易神游'&&rows.length===1){label=fmt(q.uses)+' 次游玩';desc='人均 '+duration(q.mean)+' · '+r.title}
+ else if(p==='小红书小工具'&&rows.length===1){label=r.periods.all?.players==null?'待平台提供':fmt(r.periods.all.players)+' 人使用';desc=r.title+' · 列表累计'}
+ return '<button class="tile" data-act="platform:'+gameNames.indexOf(p)+'"><div class="line"><strong>'+esc(p==='小红书小工具'?'小红书':p)+' ↗</strong><small>'+rows.length+' 款上线</small></div><div class="val"><b>'+esc(label)+'</b><small>'+esc(desc)+'</small></div></button>'
+}
+function overview(){
+ const multi=portfolio.filter(g=>g.rows.length>1)
+ const top=multi.sort((a,b)=>b.rows.length-a.rows.length||(mFor(b.main).players||0)-(mFor(a.main).players||0))[0]
+ const spotlight=top?'<button class="spotlight" data-act="spot:'+portfolio.indexOf(top)+'">'+(top.main.art?'<img class="thumb" alt="" src="'+esc(top.main.art)+'">':'')+'<span><strong>'+esc(top.main.title)+' · '+top.rows.length+' 个平台已上线</strong><small>查看各平台表现和下一步建议</small></span><span class="arrow">›</span></button>':''
+ const options=(values,selected)=>Object.entries(values).map(([k,v])=>'<option value="'+esc(k)+'" '+(selected===k?'selected':'')+'>'+esc(v)+'</option>').join('')
+ const platforms=Object.fromEntries(gameNames.filter(p=>sources[p]?.at).map(p=>[p,p]))
+ return '<div class="summary"><div class="bar"><h1>游戏总览</h1>'+periodPicker()+'</div>'+
+  '<div class="hgroup"><strong class="headnum">'+portfolio.length+'</strong><b>款已上线</b><span class="muted">'+Object.keys(platforms).length+' 个平台 · '+games.length+' 条上线记录</span></div>'+
+  '<p class="explain">'+(portfolio.length?multi.length+' 款跨平台发布，'+(portfolio.length-multi.length)+' 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。':'先连接自己的创作者账号，同步后查看游戏数据和建议。')+'</p></div>'+
+  '<div class="over">'+[TAP,'网易神游','小红书小工具'].map(summaryCard).join('')+'</div>'+spotlight+
+  '<section class="panel" id="master"><div class="bar"><h2>全部游戏 <small id="qty"></small></h2><div class="tools">'+
+  action('卡片','mode:cards',cardMode?'on':'')+action('列表','mode:list',cardMode?'':'on')+
+  '<input id="search" aria-label="搜索游戏名" placeholder="搜索游戏名" value="'+esc(query)+'">'+
+  '<select id="platform" aria-label="按平台筛选">'+options({'':'全部作品',multi:'多平台上线',single:'单平台上线',...platforms},platform)+'</select>'+
+  '<select id="sort" aria-label="排序">'+options({coverage:'平台数优先',players:'玩家数',impressions:'曝光数',rate:'上手率',play:'总游玩时长',mean:'人均时长',likes:'点赞',comments:'评论',shares:'转发'},sort)+'</select>'+
+  '<button id="dlall" class="pillbtn" data-act="export">导出分平台明细</button>'+'</div></div>'+
+  '<p class="footnote">'+(cardMode?'点卡片翻面看玩法、渠道数据和建议。':'点游戏名展开各平台数据。')+' '+(platforms[platform]?esc(platform)+' 数据。':'多平台游戏优先展示 TapTap Play 数据。')+'</p><div id="matrix"></div></section>'
+}
+function reviews(){
+ const list=games.filter(r=>(r.feedbackVerified===true&&r.feedback)||r.periods[7]?.comments||r.periods[7]?.ratings!=null)
+ return '<section class="panel"><h2>玩家评价 · 近 7 天</h2><p class="sub">只显示授权后台可见的反馈摘要。评分人数为 0 时，平均分和好评率留空。</p>'+table(['游戏','评论','评分人数','均分','五星占比','点赞','收藏','转发'],list.map(r=>{const m=r.periods[7]||{};return [action(esc(r.title)+'<br><small>'+r.p+'</small>','detail:'+items.indexOf(r)),fmt(m.comments),fmt(m.ratings),fmt(m.stars),pct(m.positive),fmt(m.likes),fmt(m.bookmarks),fmt(m.shares)]}))+list.filter(r=>r.feedbackVerified===true&&r.feedback).map(r=>'<details open><summary>'+esc(r.title)+' · '+r.p+'</summary><p>'+esc(r.feedback)+'</p></details>').join('')+'</section>'
+}
+function social(){
+ const list=socialKeys.filter(p=>sources[p]?.at)
+ const plans=D.plans.filter(p=>p.when>=D.updated.slice(0,10)).sort((a,b)=>a.when.localeCompare(b.when))
+ return '<section class="panel"><h2>账号表现</h2><p class="sub">按各平台实际统计周期展示。帖子的发后 24 小时数据单独记录。</p>'+table(['账号','统计范围','曝光','观看 / 播放','点赞','评论','收藏','分享 / 转发','粉丝','净增'],list.map(p=>{const s=sources[p],m=s.periods[7]||s.periods[30]||s.periods.all||{};return [esc(displayPlatform(p))+'<br><small>'+esc(s.account)+'</small>',esc(s.note)+'<br><small>'+date(s)+'</small>',...['impressions','views','likes','comments','bookmarks','shares','followers','gained'].map(k=>fmt(m[k]))]}))+list.map(p=>{const m=sources[p].periods[7]||{};return m.cover!=null||m.visits!=null?'<p>'+p+'　主页访问 '+fmt(m.visits)+'　封面点击率 '+pct(m.cover)+'　完播率 '+pct(m.completion)+'</p>':''}).join('')+'</section><h2>下一次发帖 · 10 分钟</h2><div class="deck">'+plans.slice(0,3).map((p,i)=>'<article class="task"><small>'+esc(p.when.replace('T',' '))+' · '+esc(p.platform)+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.action)+'</p><div class="row">'+action('查看配文','post:'+D.plans.indexOf(p))+action('交给 Cindy','draft:'+D.plans.indexOf(p),'cta')+'</div></article>').join('')+'</div><section class="panel"><h2>发后复盘</h2><p>发布时记录帖子链接和粉丝基数。24 小时后复查互动及试玩点击，优先跟进能带来试玩或具体玩法反馈的选题。</p>'+table(['帖子','窗口','曝光','观看','点赞','评论','收藏','转发','试玩点击','净增粉丝'],items.filter(r=>isSocialKey(r.p)).map(r=>{const m=r.periods['24h']||r.periods.all||{};return [action(esc(r.title)+'<br><small>'+r.p+'</small>','detail:'+items.indexOf(r)),r.periods['24h']?'发后 24 小时':'截至采集',...['impressions','views','likes','comments','bookmarks','shares','clicks','gained'].map(k=>fmt(m[k]))]}))+action('记录帖子','record')+'</section>'
+}
+function channels(){
+ const published=gameNames.filter(p=>sources[p]?.rows?.length)
+ const connected=D.channels.filter(([p])=>sources[p]?.at).length
+ const cards=gameNames.map(p=>{const meta=D.channels.find(c=>c[0]===p)||[p,'',''];const s=sources[p],count=s?.rows?.length||0,connectedState=Boolean(s?.at);return '<article class="channel-card"><div class="line"><h3>'+esc(p)+'</h3><span class="channel-status '+(connectedState?'connected':'')+'">'+(connectedState?'已授权':'待授权')+'</span></div><p class="channel-count"><strong>'+count+'</strong> 款游戏已发布'+(s?.at?' · 数据截至 '+esc(date(s)):'')+'</p><div class="tools">'+(meta[1]?ref(meta[1],'打开后台'):'')+action(connectedState?'重新同步':'授权并同步','source:'+D.channels.findIndex(c=>c[0]===p),'pillbtn')+'</div></article>'}).join('')
+ return '<section class="panel"><h2>发布平台与授权</h2><p>这里展示你的游戏实际发布到哪些平台。授权后同步作品清单和表现，后续优化复查都会按平台保留。</p>'+
+ '<div class="channel-summary"><div class="channel-stat"><small>已发布平台</small><b>'+published.length+'</b><span class="muted">个</span></div><div class="channel-stat"><small>已授权平台</small><b>'+connected+'</b><span class="muted">个</span></div><div class="channel-stat"><small>跨平台作品</small><b>'+portfolio.filter(g=>g.rows.length>1).length+'</b><span class="muted">款</span></div></div>'+
+ '<h3>游戏发布平台</h3><div class="channel-grid">'+cards+'</div>'+
+ '<details><summary>账号运营平台</summary><p class="sub">X、小红书、B 站和抖音等账号授权后，单独展示内容表现，不混入游戏发布平台。</p>'+table(['平台','状态','最近拉取','数据截至','入口'],socialKeys.map(p=>{const c=D.channels.find(x=>x[0]===sourceBase(p)),s=sources[p];return [esc(displayPlatform(p))+'<br><small>'+esc(c?.[2]||'')+'</small>',s?.error?'<span class="warn">'+esc(s.error)+'</span>':s?.at?'已连接':'待接入',esc(s?.at||'—'),date(s),ref(c?.[1],'后台')+' '+action('同步','sourcekey:'+p)]}))+'</details></section>'
+}
+function platformData(){
+ const list=gameNames.filter(p=>sources[p]?.at)
+ const p=list.includes(platform)?platform:list[0]
+ if(!p)return '<div class="panel"><h2>平台数据</h2><p>请先连接自己的游戏账号。</p>'+action('发布平台','tab:5')+'</div>'
+ const s=sources[p],m=s.periods[day]||{}
+ const fields=p===TAP?[['去重玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['上手率',pct(rate(m))],['人均游玩',duration(m.mean)],['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],['分享人数',fmt(m.sharers)]]:[]
+ return '<div class="pnav">'+list.map(x=>action(esc(x),'platform:'+gameNames.indexOf(x),x===p?'on':'')).join('')+'</div>'+
+ '<div class="bar"><h1>'+esc(p)+'</h1>'+periodPicker()+'</div><p class="footnote">截至 '+date(s)+'</p>'+
+ (fields.length?metrics(m,fields)+'<p class="explain">分享面板打开 '+fmt(m.shareOpens)+' 次 · 复制链接 '+fmt(m.shareCopies)+' 次 · 分享带来试玩 '+fmt(m.sharePlayed)+' 次</p>':'')+
+ '<div class="grid">'+games.filter(r=>r.p===p).map(r=>'<div class="card"><h3>'+esc(r.title)+'</h3>'+sheet(r)+'</div>').join('')+'</div>'
+}
+function trackingCard(r){
+ const c=D.changes[key(r)]||{}
+ const m=r.periods[7]||{}
+ const baseline=c.baseline||{}
+ const hasDate=Boolean(c.date)
+ const due=hasDate?new Date(Date.parse(c.date)+7*86400000).toISOString().slice(0,10):''
+ const ready=Boolean(hasDate&&sources[r.p]?.at&&sources[r.p].at.slice(0,10)>=due)
+ const progress=ready?100:hasDate?55:0
+ const reviewLabel=ready?'复查窗口已到':hasDate?'上线后观察中':'尚未记录上线'
+ const status=c.status||'待验证'
+ const compare=r.hint||'授权同品类作品数据后补充参照，先记录同平台同窗口的可比样本。'
+ return '<article class="game-card track-card" data-id="'+items.indexOf(r)+'"><div class="turn">'+
+  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(r.title)+'，翻面查看改动成本和复查进度" aria-expanded="false">'+
+  '<div class="info"><div class="track-top"><span class="track-kicker">优化跟踪</span><span class="tag">'+esc(status)+'</span></div>'+
+  '<h3>'+esc(r.title)+'</h3><div class="sites">'+chip(r.p)+'</div>'+
+  '<p class="track-copy">'+esc(r.action||'先同步数据，再确定一个可复验的改动。')+'</p>'+
+  '<div class="track-foot"><span>成本 <strong>'+esc(r.cost||'待评估')+'</strong></span><span>'+esc(reviewLabel)+'</span></div>'+
+  '<span class="flip-label">翻面看成本与复查 ↻</span></div></div>'+
+  '<div class="side back" inert><div class="line"><div><small>优化跟踪</small><h3>'+esc(r.title)+'</h3></div><button class="return">翻回 ↻</button></div>'+
+  '<div class="track-summary"><div><small>改动成本</small><b>'+esc(r.cost||'待评估')+'</b></div><div><small>当前状态</small><b>'+esc(status)+'</b></div><div><small>复查进度</small><b>'+esc(reviewLabel)+'</b></div></div>'+
+  '<div class="progress"><div class="line"><span>完整 7 天复查</span><strong>'+progress+'%</strong></div><div class="progressbar"><i style="width:'+progress+'%"></i></div><small>'+ (hasDate?'上线 '+esc(c.date)+' · 计划复查 '+esc(due):'记录上线后自动开始计时') +'</small></div>'+
+  '<div class="track-sheet"><b>改动假设</b><p>'+esc(r.action||'暂无改动描述')+'</p></div>'+
+  '<div class="track-sheet"><b>验收条件</b><p>'+esc(r.target||'对比上线前后完整 7 天，确认主指标改善且保护指标稳定。')+'</p></div>'+
+  '<div class="track-sheet"><b>同品类观察</b><p>'+esc(compare)+'</p></div>'+
+  '<div class="tools track-back-tools">'+action('查看完整数据','detail:'+items.indexOf(r))+action('交给 Cindy','send:'+items.indexOf(r),'cta')+'</div></div></div></article>'
+}
+function tracking(){
+ return '<div class="bar"><div><h1>优化跟踪</h1><small>每次只改一个变量，记录成本、上线时间和完整 7 天复查</small></div><span class="muted">翻卡查看改动成本与复查进度</span></div>'+
+ '<p class="explain">把同品类公开样本放进每张卡背面，和自己的平台数据放在同一条复查线上。</p>'+
+ '<div class="deck" id="tracking-deck">'+(taskList.length?taskList.map(trackingCard).join(''):'<p class="empty">同步作品数据后查看建议。</p>')+'</div>'
+}
+function render(){
+ $('stamp').textContent='本机更新 '+D.updated.slice(5)+' · '+Object.values(sources).filter(s=>s.at).length+' 个渠道'
+ $('nav').innerHTML=tabs.map((v,i)=>action(v,'tab:'+i,i===view?'on':'')).join('')
+ $('health').textContent=gameNames.filter(p=>sources[p]?.at).map(p=>p+' · '+sources[p].through).join('　')
+ $('root').innerHTML=[overview,platformData,reviews,tracking,social,channels][view]()
+ if(view===0)matrix()
+ if(view===3){const deck=$('tracking-deck');if(deck){deck.onclick=deck.onkeydown=flipCard}}
+}
+function modal(title,body){
+ $('modal').innerHTML='<div class="bar"><h2>'+esc(title)+'</h2>'+action('关闭','close')+'</div>'+body
+ if(!$('modal').open)$('modal').showModal()
+}
+function send(message){
+ modal('交给 Cindy','<p>在 Cindy 对话中点击对应操作直接发送，或复制这段话到对话框。</p><textarea readonly id="msg">'+esc(message)+'</textarea><div class="row">'+action('复制给 Cindy','copy','cta')+'<span id="notice" role="status"></span></div>')
+}
+function detail(r){
+ const s=sources[r.p],c=D.changes[key(r)]
+ const related=games.filter(x=>x!==r&&r.game&&x.game===r.game)
+ const baseline=c?.baseline||{}
+ const after=c?.date&&s.at?.slice(0,10)>=c.date&&((Date.parse(s.at.slice(0,10))-Date.parse(c.date))/86400000>=7)
+ const due=c?.date?new Date(Date.parse(c.date)+7*86400000).toISOString().slice(0,10):''
+ const follow=c?'<p>上线 '+esc(c.date)+' · 复查 '+esc(due)+' · '+esc(c.status||'观察中')+'</p>'+table(['窗口','曝光','上手率','人均秒'],[['上线前 7 天',fmt(baseline.impressions),pct(rate(baseline)),fmt(baseline.mean)],['当前 7 天',fmt(r.periods[7]?.impressions),pct(rate(r.periods[7]||{})),fmt(r.periods[7]?.mean)]])+'<p>'+esc(c.result||(after?'已到复查时间，核对完整窗口和样本量。':'等待完整的上线后 7 天。'))+'</p>':''
+ modal(r.title,'<p class="sub">'+esc(r.p)+' · '+esc(r.id)+' · '+date(s)+' '+ref(r.link)+'</p>'+Object.entries(r.periods).map(([d,v])=>'<details '+(d===day||Object.keys(r.periods).length===1?'open':'')+'><summary>'+esc(periods[d]||d)+'</summary>'+metrics(v,isSocialKey(r.p)?[['曝光',fmt(v.impressions)],['观看',fmt(v.views)],['点赞',fmt(v.likes)],['评论',fmt(v.comments)],['转发',fmt(v.shares)],['试玩点击',fmt(v.clicks)]]:fields(v))+(isSocialKey(r.p)?'':'<small>加载失败 '+fmt(v.fails)+' · 分享面板打开 '+fmt(v.shareOpens)+' · 复制链接 '+fmt(v.shareCopies)+'</small>')+'</details>').join('')+'<p>'+esc(r.note||'')+'</p>'+ (r.feedbackVerified===true&&r.feedback?'<p>玩家反馈（已核实）　'+esc(r.feedback)+'</p>':'')+related.map(x=>action('同款 · '+x.p,'detail:'+items.indexOf(x))).join('')+(r.action?'<h3>建议试改</h3><p>'+esc(r.action)+'</p><p>'+esc(r.cost)+' · '+reviewText(r)+'</p><p>'+esc(r.target)+'</p>'+follow+'<div class="tools">'+action('交给 Cindy','send:'+items.indexOf(r),'cta')+action('记录上线','log:'+items.indexOf(r))+'</div>':''))
+}
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;matrix()}})
+document.addEventListener('change',e=>{if(e.target.id==='platform')platform=e.target.value;if(e.target.id==='sort')sort=e.target.value;if($('matrix'))matrix()})
+$('sync').onclick=()=>send('/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。')
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-act]')
+ if(!button)return
+ const [op,index]=button.dataset.act.split(':'),r=items[index],p=D.plans[index]
+ if(op==='tab'){view=Number(index);if(view===0)platform='';render()}
+ if(op==='platform'){
+  const p=gameNames[index]
+  view=sources[p]?.at?1:5
+  if(view===1)platform=p
+  render()
+ }
+ if(op==='mode'){cardMode=index==='cards';render()}
+ if(op==='expand'){opened=opened===Number(index)?-1:Number(index);matrix()}
+ if(op==='export')exportMaster()
+ if(op==='spot'){
+  platform='';query='';sort='coverage';cardMode=false;opened=Number(index);render()
+  document.querySelector('.opened')?.scrollIntoView({block:'start'})
+ }
+ if(op==='days'){day=index;render()}
+ if(op==='detail')detail(r)
+ if(op==='close')$('modal').close()
+ if(op==='source')send('/game-ops 核对并同步我的 '+D.channels[index][0]+' 数据。')
+ if(op==='sourcekey'){const ss=sources[index]||{};send('/game-ops 核对并同步我的 '+displayPlatform(index)+'（账号 '+(ss.account||'待核实')+'）数据。')}
+ if(op==='record')send('/game-ops 记录一条已发布的游戏内容。请核实帖子链接、发布时间、账号和对应游戏，安排发后 24 小时复盘。')
+ if(op==='post')modal(p.title,'<p>'+esc(p.when)+' · '+esc(p.platform)+'</p><p>'+esc(p.action)+'</p><pre>'+esc(p.copy)+'</pre><div class="row">'+action('交给 Cindy','draft:'+index,'cta')+'</div>')
+ if(op==='draft')send('/game-ops 请准备 '+p.platform+' 的《'+p.title+'》素材和配文。'+p.action+'\n'+p.copy+'\n请核对发帖时间，给出两条可互动的原帖链接和回复草稿，等我确认。')
+ if(op==='log')send('/game-ops 记录 '+r.p+'《'+r.title+'》的调整，核实上线时间和上线前 7 天基线。'+r.action)
+ if(op==='send'){
+  const m=r.periods[7]||{}
+  send('/game-ops 请为 '+r.p+'《'+r.title+'》准备改版草稿。'+r.link+'\n截至 '+sources[r.p].through+'，近 7 天曝光 '+fmt(m.impressions)+'，上手率 '+pct(rate(m))+'，玩家 '+fmt(m.players)+'，人均 '+fmt(m.mean)+' 秒。'+r.action+' '+r.target+' 先给我可试玩版本。')
+ }
+ if(op==='copy'){
+  $('msg').select()
+  try{await navigator.clipboard.writeText($('msg').value);$('notice').textContent='已复制'}catch{ $('notice').textContent='请按 ⌘C 或 Ctrl+C 复制选中的文字' }
+ }
+})
+render()
+</script>
+</html>
+
