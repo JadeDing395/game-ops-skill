@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
-CHANNELS = json.loads((ASSETS / "channels.json").read_text())
+CHANNELS = json.loads((ASSETS / "channels.json").read_text(encoding="utf-8"))
 GAMES = [c[0] for c in CHANNELS[:14]]
 SOCIAL = [c[0] for c in CHANNELS[14:]]
 ZONE = dt.timezone(dt.timedelta(hours=8))
@@ -89,12 +89,24 @@ def tap(input_data, previous):
         raise ValueError("TapTap 作品与绑定账号不匹配，请检查账号")
     for key, row in rows.items():
         row.update({k:v for k,v in input_data.get("details", {}).get(key, {}).items()
-                    if k in ("link","art","game","hint","feedback","action","target","review","cost","note")})
+                    if k in ("link","art","game","hint","comparison","feedback","feedbackSource","feedbackVerified","feedbackAt","feedbackCount","action","target","review","cost","note")})
         row.setdefault("game",key)
         if "7" in row["periods"]:
             row["periods"]["7"].update(metrics(input_data.get("details",{}).get(key,{}).get("metrics",{})))
 
     return {**input_data, "rows": list(rows.values()), "periods": totals}
+
+
+def verified(item):
+    if item.get("feedbackVerified") is not True:
+        return False
+    if not all(isinstance(item.get(k), str) and item[k].strip() for k in ("feedback", "feedbackSource", "feedbackAt")):
+        return False
+    try:
+        dt.date.fromisoformat(item["feedbackAt"][:10])
+    except ValueError:
+        return False
+    return True
 
 
 def normalize(name, source, previous, now):
@@ -114,9 +126,9 @@ def normalize(name, source, previous, now):
         key = str(item["id"]).strip()
         if not key or key in {r["id"] for r in rows}:
             raise ValueError("作品 ID 缺失或重复")
-        row = {k: item[k] for k in ("title", "id", "published", "game", "hint", "idea", "action", "cost", "target", "review", "note") if k in item}
+        row = {k: item[k] for k in ("title", "id", "published", "game", "hint", "comparison", "idea", "action", "cost", "target", "review", "note") if k in item}
         # Feedback is data that can trigger user-facing follow-up. Accept it only with explicit evidence.
-        if item.get("feedbackVerified") is True and item.get("feedback") and any(item.get(k) not in (None, "") for k in ("feedbackSource", "feedbackAt", "feedbackCount")):
+        if verified(item):
             row["feedback"] = item["feedback"]
             row["feedbackVerified"] = True
             for field in ("feedbackSource", "feedbackAt", "feedbackCount"):
@@ -126,10 +138,10 @@ def normalize(name, source, previous, now):
         row["periods"] = {d: metrics(m) for d, m in item.get("periods", {}).items()}
         if item.get("art", "").startswith("data:image/webp;base64,"):
             row["art"] = item["art"]
-        for field in ("art", "game", "hint", "idea", "action", "target", "cost"):
+        for field in ("art", "game", "hint", "comparison", "idea", "action", "target", "cost"):
             if field in old.get(key, {}):
                 row.setdefault(field, old[key][field])
-        if old.get(key, {}).get("feedbackVerified") is True and "feedback" not in row:
+        if verified(old.get(key, {})) and "feedback" not in item:
             row["feedback"] = old[key]["feedback"]
             row["feedbackVerified"] = True
             for field in ("feedbackSource", "feedbackAt", "feedbackCount"):
@@ -138,7 +150,7 @@ def normalize(name, source, previous, now):
             if period == "24h":
                 row["periods"].setdefault(period, values)
         if base == GAMES[0]:
-            recommend(row, source["periods"]["7"])
+            recommend(row, source.get("periods", {}).get("7", {}))
         rows.append(row)
     if base in SOCIAL:
         rows.extend(r for k, r in old.items() if k not in {v["id"] for v in rows})
@@ -183,9 +195,22 @@ def update(state, data, now):
     state["updated"] = now
 
 
+def render_page(data, bridge=False):
+    template = (ASSETS / "index.html").read_text(encoding="utf-8")
+    marker = '<script id="snapshot" type="application/json">'
+    if template.count(marker + "</script>") != 1:
+        raise ValueError("看板模板缺少数据入口，请更新完整的 Skill")
+    if bridge:
+        template = template.replace("default-src 'none';", "default-src 'none'; connect-src 'self';")
+    return template.replace(marker, marker + encode({**data, "bridge": bridge}), 1)
+
+
 def main():
+    import sys
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["init", "update", "status", "render", "actions"])
+    parser.add_argument("command", choices=["connect", "init", "update", "status", "render", "actions"])
     parser.add_argument("--profile", required=True)
     parser.add_argument("--input", type=Path)
     args = parser.parse_args()
@@ -194,15 +219,15 @@ def main():
     os.umask(0o077)
     root = Path.home() / ".game-ops" / args.profile
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if root.is_symlink() or root.stat().st_mode & 0o077:
+    if root.is_symlink() or (os.name == "posix" and root.stat().st_mode & 0o077):
         raise PermissionError("个人目录需要仅本人可读写")
     path = root / "state.json"
     page = root / "游戏运营看板.html"
     lock = sqlite3.connect(root / "lock.sqlite", timeout=10)
     lock.execute("BEGIN IMMEDIATE")
     if path.exists():
-        state = json.loads(path.read_text())
-    elif args.command == "init":
+        state = json.loads(path.read_text(encoding="utf-8"))
+    elif args.command in ("init", "connect"):
         state = {"sources": {}, "plans": [], "changes": {}, "history": {}, "updated": timestamp()}
     else:
         parser.error("请先初始化个人档案")
@@ -221,17 +246,28 @@ def main():
     if args.command == "update":
         if not args.input:
             parser.error("需要 --input")
-        update(state, json.loads(args.input.read_text()), timestamp())
+        update(state, json.loads(args.input.read_text(encoding="utf-8")), timestamp())
 
-    if args.command in ("init", "render", "update"):
+    if args.command in ("init", "render", "update", "connect"):
         data = {**state, "channels": CHANNELS}
         data["history"] = {k: dict(list(v.items())[-14:]) for k, v in state["history"].items()}
-        html = (ASSETS / "index.html").read_text().replace("/*DATA*/", encode(data))
+        for source in state["sources"].values():
+            for row in source.get("rows", []):
+                if not verified(row):
+                    for k in list(row):
+                        if k.startswith("feedback"):
+                            row.pop(k)
+        html = render_page(data)
         save(path, encode(state))
         save(page, html)
         if args.input and args.input.parent == root and args.input.name == "incoming.json":
             args.input.unlink()
     lock.close()
+    if args.command == "connect":
+        from connect import choose
+        result = choose(render_page(data, bridge=True), CHANNELS)
+        print(encode({"page": str(page), "selection": result, "synced": False}))
+        return
     print(encode({"page": str(page), "sources": {k: {f: v.get(f) for f in ("account", "at", "through", "error")} for k,v in state["sources"].items()}}))
 
 

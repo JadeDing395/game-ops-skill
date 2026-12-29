@@ -1,0 +1,8 @@
+.game-ops/
+__pycache__/
+*.pyc
+*.sqlite*
+state.json
+incoming.json
+游戏运营看板.html
+.DS_Store
