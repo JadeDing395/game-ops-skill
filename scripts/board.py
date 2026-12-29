@@ -1,3 +1,4 @@
+# © 2026 JadeDing395 · https://github.com/JadeDing395/game-ops-skill · See LICENSE
 """Private dashboard storage and normalization. Run with Python 3.9+."""
 import argparse
 import datetime as dt

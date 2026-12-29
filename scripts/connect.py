@@ -1,3 +1,4 @@
+# © 2026 JadeDing395 · https://github.com/JadeDing395/game-ops-skill · See LICENSE
 """One-shot loopback channel selector. No credentials or external API traffic."""
 import json
 import secrets
