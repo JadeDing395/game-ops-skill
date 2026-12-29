@@ -6,3 +6,6 @@ state.json
 incoming.json
 游戏运营看板.html
 .DS_Store
+tap-session.json
+tap-reauthorize.json
+taptap-play.mjs

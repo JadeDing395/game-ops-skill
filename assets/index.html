@@ -229,7 +229,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.g
 <script id="snapshot" type="application/json"></script>
 <script>
 const real = JSON.parse(document.getElementById('snapshot').textContent || '{}')
-const catalog = real.channels || [["TapTap Play", "https://play.taptap.com/", "创作工作台 · 游戏数据"], ["小红书小工具", "https://creator.xiaohongshu.com/new/red-app", "小工具 · 详细数据"], ["网易神游", "https://game.virtualoverapp.com/creator/center?section=works", "作品管理 · 查看详情"], ["B 站 Toy", "https://www.bilibili.com/toy/intro", "玩具管理 · 访问与留存"], ["抖音小站", "https://creator.douyin.com/", "小站 · 作品数据"], ["抖音兴趣卡", "https://creator.douyin.com/", "兴趣卡 · 曝光与点击"], ["腾讯游点灵", "https://craft.qq.com/chat", "作品管理 · 统计"], ["YouTube Playables", "https://developers.google.com/youtube/gaming/playables", "Playables Builder · 作品统计"], ["TapTap Maker", "https://www.taptap.cn/", "Maker · 作品统计"], ["Google Playground", "", "开发者后台 · 作品数据"], ["Unity Spark", "https://play.unity.com/", "作品详情 · 互动"], ["Roblox Build", "https://create.roblox.com/dashboard/creations", "Creator Hub · Analytics"], ["Meta Horizon", "https://developers.meta.com/horizon/", "开发者后台 · 分析"], ["网易星匣", "", "创作者中心 · 作品表现"], ["X", "https://x.com/home", "个人主页 · 帖子"], ["小红书", "https://creator.xiaohongshu.com/new/home", "笔记数据总览"], ["B 站", "https://member.bilibili.com/platform/home", "视频数据"], ["抖音", "https://creator.douyin.com/creator-micro/home", "账号总览"]]
+const catalog = real.channels || [["TapTap Play", "https://play.taptap.com/", "创作工作台 · 游戏数据"], ["小红书小工具", "https://creator.xiaohongshu.com/new/red-app", "小工具 · 详细数据"], ["网易神游", "https://game.virtualoverapp.com/creator/center?section=works", "作品管理 · 查看详情"], ["B 站 Toy", "https://www.bilibili.com/toy/intro", "平台介绍 · 需进入玩具管理"], ["抖音小站", "https://creator.douyin.com/", "创作者中心 · 需核实小站入口"], ["抖音兴趣卡", "https://creator.douyin.com/", "创作者中心 · 需核实兴趣卡入口"], ["腾讯游点灵", "https://craft.qq.com/chat", "创作页 · 需核实作品统计"], ["YouTube Playables", "https://developers.google.com/youtube/gaming/playables", "开发文档 · 需另行登录后台"], ["TapTap Maker", "https://www.taptap.cn/", "TapTap 官网 · 需核实 Maker 入口"], ["Google Playground", "https://playground.google/yourgames", "Your Games · 核对发布状态"], ["Unity Spark", "https://play.unity.com/", "Unity Play 首页 · 需核实作品页"], ["Roblox Build", "https://create.roblox.com/dashboard/creations", "Creator Hub · Analytics"], ["Meta Horizon", "https://developers.meta.com/horizon/", "开发者首页 · 需核实分析入口"], ["网易星匣", "", "独立入口待核实 · 请先核对网易神游"], ["X", "https://x.com/home", "个人主页 · 帖子"], ["小红书", "https://creator.xiaohongshu.com/new/home", "笔记数据总览"], ["B 站", "https://member.bilibili.com/platform/home", "视频数据"], ["抖音", "https://creator.douyin.com/creator-micro/home", "账号总览"]]
 const live = real.sources || {}
 const demo = !Object.values(live).some(s=>s.at)
 function example(){
@@ -287,7 +287,7 @@ const games = gameNames.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))
 const items = [...games,...socialKeys.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))]
 const tabs = ['游戏总览','平台数据','玩家评价','优化跟踪','账号运营','发布平台']
 const periods = {'1':'今天','7':'近 7 天','30':'近 30 天','all':'累计','24h':'发后 24 小时'}
-let view=real.bridge?5:0, day='7', platform='', query='', sort='coverage', cardMode=true, opened=-1
+let view=real.bridge&&!real.imported?5:0, day='7', platform='', query='', sort='coverage', cardMode=true, opened=-1
 const metrics = (m,fields)=>'<div class="metrics">'+fields.map(([label,v])=>'<div class="metric"><span>'+label+'</span><b>'+v+'</b></div>').join('')+'</div>'
 const action = (name,fn,cls='')=>'<button class="'+cls+'" data-act="'+esc(fn)+'">'+name+'</button>'
 const ref = (url,label='打开作品')=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':''
@@ -453,7 +453,7 @@ function overview(){
  const platforms=Object.fromEntries(gameNames.filter(p=>sources[p]?.at).map(p=>[p,p]))
  return '<div class="summary"><div class="bar"><h1>游戏总览</h1>'+periodPicker()+'</div>'+
   '<div class="hgroup"><strong class="headnum">'+portfolio.length+'</strong><b>款已上线</b><span class="muted">'+new Set(games.map(r=>sourceBase(r.p))).size+' 个平台 · '+games.length+' 条上线记录</span></div>'+
-  '<p class="explain">'+(portfolio.length?multi.length+' 款跨平台发布，'+(portfolio.length-multi.length)+' 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。':'先连接自己的创作者账号，同步后查看游戏数据和建议。')+'</p></div>'+
+  '<p class="explain">'+(portfolio.length?multi.length+' 款跨平台发布，'+(portfolio.length-multi.length)+' 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。':'已上线的游戏会在这里展示，点「发布平台」查看各账号的同步情况。')+'</p></div>'+
   '<div class="over">'+gameNames.filter(p=>sources[p]?.at).map(summaryCard).join('')+'</div>'+spotlight+
   '<section class="panel" id="master"><div class="bar"><h2>全部游戏 <small id="qty"></small></h2><div class="tools">'+
   action('卡片','mode:cards',cardMode?'on':'')+action('列表','mode:list',cardMode?'':'on')+
@@ -481,23 +481,83 @@ function channels(){
    const s=live[k]
    return '<p class="channel-count">'+esc(s.account||'身份待核实')+' · '+(s.at?(isSocialKey(k)?'账号数据':(s.rows||[]).length+' 款游戏')+' · 截至 '+date(s):'尚未同步')+(s.error?'<br>上次未成功 · '+esc(s.error):'')+'</p>'
   }).join('')
-  return '<article class="channel-card"><div class="line"><h3>'+esc(platformName)+'</h3><span class="channel-status">'+(keys.some(k=>live[k].error)?'待复核':keys.length?'已同步':url?'待连接':'需提供入口')+'</span></div><p class="channel-count">'+esc(note)+'</p>'+status+'<div class="tools">'+action(keys.length?'再次同步':url?'连接平台':'查看接入方式','connect:'+i,'cta')+(url?ref(url,'打开官网'):'')+'</div></article>'
+  return '<article class="channel-card"><div class="line"><h3>'+esc(platformName)+'</h3><span class="channel-status">'+(keys.some(k=>live[k].error)?'待复核':keys.length?'已同步':url?'待连接':'需提供入口')+'</span></div><p class="channel-count">'+esc(note)+'</p>'+status+'<div class="tools">'+action(keys.length?'再次同步':url?(i===0?'连接平台':'助手协助接入'):'查看接入方式','connect:'+i,'cta')+(i!==0&&url?ref(url,'打开官网'):'')+'</div></article>'
  }
- return '<div class="bar"><h1>发布平台</h1><span>已同步 '+count+' 个游戏发布平台 · '+connected.filter(isSocialKey).length+' 个内容账号</span></div><p class="sub">这里仅显示你的连接状态。选择一个平台，在官方页面登录后回来继续。无法读取后台时可提供官方导出文件。</p><h2>游戏发布渠道</h2><div class="channel-grid">'+catalog.slice(0,14).map(card).join('')+'</div><h2>内容账号</h2><div class="channel-grid">'+catalog.slice(14).map((c,i)=>card(c,i+14)).join('')+'</div>'
+ return '<div class="bar"><h1>发布平台</h1><span>已同步 '+count+' 个游戏发布平台 · '+connected.filter(isSocialKey).length+' 个内容账号</span></div><p class="sub">这里仅显示你的连接状态。TapTap Play 确认工具授权后会自动导入，其他渠道由助手协助读取。无法读取后台时可提供官方导出文件。</p><h2>游戏发布渠道</h2><div class="channel-grid">'+catalog.slice(0,14).map(card).join('')+'</div><h2>内容账号</h2><div class="channel-grid">'+catalog.slice(14).map((c,i)=>card(c,i+14)).join('')+'</div>'
 }
+let checkTimer, generation=0
 function connect(i){
+ clearTimeout(checkTimer)
+ const id=++generation
  const [name,url,note]=catalog[i]
- const msg='请使用 game-ops 只读同步「'+name+'」的'+note+'。先用可用的连接器或授权浏览器核对当前账号，再按 references/sources.md 采集、更新并打开我的看板。若无法访问，请指出缺少的权限或所需的官方导出。不要发布内容。'
- modal('连接 '+name,'<p>'+(url?'在平台官方页面完成登录或扫码。确认使用的是自己的创作者账号，再回到这里。':'暂未核实官方入口。请把创作者后台地址或官方数据导出交给助手。')+'</p><div class="bar">'+ref(url,'打开官方页面登录')+'</div><p>读取范围 · '+esc(note)+'。仅打开页面不会写入数据。请勿粘贴密码、验证码或 Cookie。</p>'+(real.bridge?'<div class="bar">'+action(url?'已登录，通知助手同步':'通知助手协助接入','notify:'+i,'cta')+'</div><p id="result" role="status"></p>':'')+'<p class="sub">也可将下方指令发给当前助手。若它无法访问此浏览器，请使用它提供的登录窗口或导出文件。</p><textarea readonly id="msg">'+esc(msg)+'</textarea><div class="tools">'+action('复制同步指令','copy')+'<span id="notice" role="status"></span></div>')
+ if(i===0){
+  const launch='<p>请运行安装目录里的 <b>TapTap.command</b>（Mac）或 <b>TapTap.cmd</b>（Windows），在新打开的页面继续。也可以让助手「同步 TapTap Play」。</p>'
+  modal('导入 TapTap Play','<p>导入本账号的已上线游戏，以及今天、近 7 天和近 30 天的统计。不会发布、修改或回复。</p>'+
+   (real.bridge?'<p class="sub">首次使用将从 TapTap 官网下载并运行官方创作工具，需要 Node.js 18+。官方工具默认申请游戏发布权限，请核对后决定是否允许。授权保存在本机个人档案中。</p><div id="tap-status" aria-live="polite">正在检查连接…</div>':launch))
+  if(real.bridge)tapRequest(id)
+  return
+ }
+ const relay=real.bridge&&!real.imported&&location.hash!=='#tap'
+ const help=url?'推荐先交给助手打开后台，登录后由助手核对作品。若自行打开，请确保助手能访问同一个浏览器窗口。':'尚未核实独立入口。先核对网易神游是否已有这批作品，避免重复统计。也可以提供官方导出。'
+ modal('连接 '+name,'<p>'+help+'</p><p>核对范围 · '+esc(note)+'</p><div class="bar">'+
+  (relay?action('请助手带我接入','notify:'+i,'cta'):'')+(url?ref(url,'自行打开官方页面'):'')+'</div>'+
+  '<p id="result" role="status">'+(relay?'只会将平台名称交给当前助手，读取成功后才会显示已同步。':'在助手对话里说「同步'+esc(name)+'」即可。')+'</p>')
+}
+function offlineText(status){
+ return status===403?'浏览器拒绝了本机请求。请用系统浏览器打开本次连接页。':
+ status===409?'正在处理另一个平台，请先完成导入。':
+ status===404?'当前连接地址无效，请打开最新的连接页。':
+ status?'本机服务返回错误 '+status+'。请重试。':'暂时连不上本机程序。请确认启动窗口仍在运行。'
+}
+const localPath=real.imported?location.pathname.slice(0,-6):location.pathname
+async function localCall(suffix,body){
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),8000)
+ try{
+  const opts=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}
+  const res=await fetch(localPath+suffix,{...opts,cache:'no-store',signal:controller.signal})
+  if(!res.ok)throw Object.assign(new Error(),{status:res.status})
+  return res.status===204?null:await res.json()
+ }finally{clearTimeout(timer)}
+}
+async function tapRequest(id,body,waiting=!!body){
+ const el=$('tap-status')
+ if(!el||id!==generation||!$('modal').open)return
+ if(body){el.dataset.phase='';el.textContent='正在连接 TapTap Play…'}
+ const buttons='<div class="bar">'+action('重试连接','tapCheck')+'</div>'
+ try{
+  const r=await localCall(body?'':'/status',body)
+  if(id!==generation||!el.isConnected||!$('modal').open)return
+  if(r.phase==='idle'||(r.phase==='done'&&real.imported&&!waiting)){
+   el.innerHTML='<div class="bar">'+action('连接并导入','tapStart','cta')+'</div><small>请保持本机启动窗口开启。只登录官网还需要确认工具授权。</small>'
+  }else if(r.phase==='error'){
+   el.innerHTML='<p>'+esc(r.message)+'</p><div class="bar">'+action('继续导入','tapStart','cta')+action('重新授权','tapRenew')+'</div>'
+  }else if(r.phase==='done'){
+   el.innerHTML='<p>'+esc(r.message)+'</p>'
+   location.replace(localPath+'/board')
+  }else{
+   if(el.dataset.phase!==r.phase||el.dataset.message!==r.message){
+    el.innerHTML='<p>'+esc(r.message)+'</p>'+(r.phase==='approval'?'<div class="bar">'+ref(r.url,'前往 TapTap Play 确认授权')+'</div><small>请核对官方页面的账号与权限。没有收到确认前，不会显示已同步。</small>':'')
+    el.dataset.phase=r.phase;el.dataset.message=r.message
+   }
+   checkTimer=setTimeout(()=>tapRequest(id,null,true),1500)
+  }
+ }catch(e){
+  if(id!==generation)return
+  el.dataset.phase=''
+  el.innerHTML='<p>'+esc(offlineText(e.status))+'</p>'+buttons+'<p class="sub">如果启动窗口已关闭，双击 TapTap.command（Mac）或 TapTap.cmd（Windows）重新打开。已在官方页面确认过的授权会优先复用。</p>'
+ }
 }
 async function notifyAgent(i){
  const el=$('result')
+ el.textContent='正在发送…'
  try{
-  const res=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index:Number(i)})})
-  if(!res.ok)throw Error()
-  el.textContent='已提交平台选择，请回到助手查看同步结果。'
- }catch{el.textContent='本机连接已结束，请复制下方指令给助手。'}
+  await localCall('',{index:Number(i)})
+  el.textContent='已提交「'+catalog[i][0]+'」。请回到助手继续接入，当前尚未同步数据。'
+  const done=$('modal').querySelector('[data-act^="notify:"]');if(done)done.disabled=true
+ }catch(e){el.textContent=offlineText(e.status)+' 也可直接对助手说「同步'+catalog[i][0]+'」。'}
 }
+$('modal').addEventListener('close',()=>{generation++;clearTimeout(checkTimer)})
 function platformData(){
  const list=gameNames.filter(p=>sources[p]?.at)
  const p=list.includes(platform)?platform:list[0]
@@ -546,10 +606,11 @@ function render(){
  $('stamp').textContent=demo?'示例预览 · 未使用个人数据':'本机更新 '+D.updated.slice(5)+' · '+Object.values(sources).filter(s=>s.at).length+' 个渠道'
  $('nav').innerHTML=tabs.map((v,i)=>action(v,'tab:'+i,i===view?'on':'')).join('')
  $('health').innerHTML=demo?(view===5?'<span>账号接入 · 仅显示真实状态</span>': '<b>示例数据</b><span>点击卡片翻面，查看平台表现与优化进度。同步后打开个人看板即可查看真实数据。</span>'+action('选择平台 →','tab:5')):esc(gameNames.filter(p=>sources[p]?.at).map(p=>p+' · '+sources[p].through).join('　'))
+ if(real.imported)$('health').innerHTML='<b>TapTap Play 已同步 · '+(live[TAP]?.rows?.length||0)+' 款已上线游戏</b> '+$('health').innerHTML
  const errors=Object.entries(live).filter(([,s])=>s.error)
  if(errors.length)$('health').innerHTML+='<span>同步未完成 · '+errors.map(([p,s])=>esc(p)+' '+esc(s.error)).join('，')+'</span>'
  $('root').innerHTML=[overview,platformData,reviews,tracking,social,channels][view]()
- if(!demo&&!games.length&&view===0)$('master').insertAdjacentHTML('beforebegin','<p class="panel">暂未同步已发布游戏。'+action('连接游戏渠道','tab:5')+' '+action('查看内容账号','tab:4')+'</p>')
+ if(!demo&&!games.length&&view===0)$('master').insertAdjacentHTML('beforebegin','<p class="panel">'+(real.imported?'账号核实成功，当前没有已上线游戏。':'暂未同步已发布游戏。')+action('连接游戏渠道','tab:5')+' '+action('查看内容账号','tab:4')+'</p>')
  if(view===0){matrix();if(demo)$('dlall').textContent='导出示例明细'}
  if(view===3){const deck=$('tracking-deck');if(deck){deck.onclick=deck.onkeydown=flipCard}}
 }
@@ -571,13 +632,17 @@ function detail(r){
 }
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;matrix()}})
 document.addEventListener('change',e=>{if(e.target.id==='platform')platform=e.target.value;if(e.target.id==='sort')sort=e.target.value;if($('matrix'))matrix()})
-$('sync').onclick=()=>demo?(view=5,render()):send('/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。')
+$('sync').onclick=()=>demo?(view=5,render()):Object.keys(live).length===1&&live[TAP]?connect(0):send('/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。')
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-act]')
  if(!button)return
  const [op,index]=button.dataset.act.split(':'),r=items[index],p=D.plans[index]
  if(op==='connect')connect(Number(index))
  if(op==='notify')await notifyAgent(index)
+ if(['tapStart','tapRenew','tapCheck'].includes(op)){
+  clearTimeout(checkTimer)
+  await tapRequest(++generation,op==='tapCheck'?null:{index:0,renew:op==='tapRenew'})
+ }
  if(demo&&['record','log','send','draft'].includes(op)){modal('当前为示例预览','<p>示例用于体验翻卡，不能写入你的个人记录。请先在发布平台连接自己的账号。</p>'+action('选择平台','tab:5','cta'));return}
  if(op==='tab'&&$('modal').open)$('modal').close()
  if(op==='tab'){view=Number(index);if(view===0)platform='';render()}
@@ -611,6 +676,7 @@ document.addEventListener('click',async e=>{
  }
 })
 render()
+if(real.bridge&&location.hash==='#tap')connect(0)
 </script>
 </html>
 

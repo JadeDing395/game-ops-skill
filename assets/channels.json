@@ -17,42 +17,42 @@
   [
     "B 站 Toy",
     "https://www.bilibili.com/toy/intro",
-    "玩具管理 · 访问与留存"
+    "平台介绍 · 需进入玩具管理"
   ],
   [
     "抖音小站",
     "https://creator.douyin.com/",
-    "小站 · 作品数据"
+    "创作者中心 · 需核实小站入口"
   ],
   [
     "抖音兴趣卡",
     "https://creator.douyin.com/",
-    "兴趣卡 · 曝光与点击"
+    "创作者中心 · 需核实兴趣卡入口"
   ],
   [
     "腾讯游点灵",
     "https://craft.qq.com/chat",
-    "作品管理 · 统计"
+    "创作页 · 需核实作品统计"
   ],
   [
     "YouTube Playables",
     "https://developers.google.com/youtube/gaming/playables",
-    "Playables Builder · 作品统计"
+    "开发文档 · 需另行登录后台"
   ],
   [
     "TapTap Maker",
     "https://www.taptap.cn/",
-    "Maker · 作品统计"
+    "TapTap 官网 · 需核实 Maker 入口"
   ],
   [
     "Google Playground",
-    "",
-    "开发者后台 · 作品数据"
+    "https://playground.google/yourgames",
+    "Your Games · 核对发布状态"
   ],
   [
     "Unity Spark",
     "https://play.unity.com/",
-    "作品详情 · 互动"
+    "Unity Play 首页 · 需核实作品页"
   ],
   [
     "Roblox Build",
@@ -62,12 +62,12 @@
   [
     "Meta Horizon",
     "https://developers.meta.com/horizon/",
-    "开发者后台 · 分析"
+    "开发者首页 · 需核实分析入口"
   ],
   [
     "网易星匣",
     "",
-    "创作者中心 · 作品表现"
+    "独立入口待核实 · 请先核对网易神游"
   ],
   [
     "X",

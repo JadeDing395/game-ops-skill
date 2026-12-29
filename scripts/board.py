@@ -78,13 +78,13 @@ def tap(input_data, previous):
         result = periods[day]
         if not result.get("metricsAvailable") or str(result["days"]) != day or result["platform"] != "all":
             raise ValueError("TapTap Play 未授权或统计窗口不匹配")
-        totals[day] = metrics(result["totals"])
+        totals[day] = metrics({**result["totals"], "play":result["totals"].get("playSec",result["totals"].get("play"))})
         for game in result["games"]:
             if game["status"] != "live":
                 continue
             key = game["id"]
             row = rows.setdefault(key, {"id": key, "title": game["title"], "periods": {}})
-            row["periods"][day] = metrics({**game, "play": game.get("playSec")})
+            row["periods"][day] = metrics({**game, "play": game.get("playSec", game.get("play"))})
     old = {r["id"] for r in previous.get("rows", [])}
     if old and not old.intersection(rows):
         raise ValueError("TapTap 作品与绑定账号不匹配，请检查账号")
@@ -206,14 +206,30 @@ def render_page(data, bridge=False):
     return template.replace(marker, marker + encode({**data, "bridge": bridge}), 1)
 
 
+def write_dashboard(root, state):
+    data = {**state, "channels": CHANNELS}
+    data["history"] = {k: dict(list(v.items())[-14:]) for k, v in state["history"].items()}
+    for source in state["sources"].values():
+        for row in source.get("rows", []):
+            if not verified(row):
+                for k in list(row):
+                    if k.startswith("feedback"):
+                        row.pop(k)
+    html = render_page(data)
+    save(root / "state.json", encode(state))
+    save(root / "游戏运营看板.html", html)
+    return data
+
+
 def main():
     import sys
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["connect", "init", "update", "status", "render", "actions"])
+    parser.add_argument("command", choices=["tap-sync", "connect", "init", "update", "status", "render", "actions"])
     parser.add_argument("--profile", required=True)
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--taptap", action="store_true", help="直接打开 TapTap Play 导入页")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", args.profile):
         parser.error("请使用本人的独立档案 ID")
@@ -250,24 +266,22 @@ def main():
         update(state, json.loads(args.input.read_text(encoding="utf-8")), timestamp())
 
     if args.command in ("init", "render", "update", "connect"):
-        data = {**state, "channels": CHANNELS}
-        data["history"] = {k: dict(list(v.items())[-14:]) for k, v in state["history"].items()}
-        for source in state["sources"].values():
-            for row in source.get("rows", []):
-                if not verified(row):
-                    for k in list(row):
-                        if k.startswith("feedback"):
-                            row.pop(k)
-        html = render_page(data)
-        save(path, encode(state))
-        save(page, html)
+        data = write_dashboard(root, state)
         if args.input and args.input.parent == root and args.input.name == "incoming.json":
             args.input.unlink()
     lock.close()
+    if args.command == "tap-sync":
+        import tap_import
+        try:
+            count = tap_import.run(root, lambda *a, **kw: None, interactive=False)
+        except tap_import.Problem as exc:
+            parser.error(str(exc))
+        print(encode({"page":str(page), "synced":True, "published":count}))
+        return
     if args.command == "connect":
         from connect import choose
-        result = choose(render_page(data, bridge=True), CHANNELS)
-        print(encode({"page": str(page), "selection": result, "synced": False}))
+        result = choose(root, render_page(data, bridge=True), CHANNELS, args.taptap)
+        print(encode({"page": str(page), **result}))
         return
     print(encode({"page": str(page), "sources": {k: {f: v.get(f) for f in ("account", "at", "through", "error")} for k,v in state["sources"].items()}}))
 
