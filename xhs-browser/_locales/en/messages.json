@@ -1,0 +1,17 @@
+{
+  "name": {
+    "message": "Game Ops · RedNote Sync"
+  },
+  "description": {
+    "message": "Read the RedNote overview or live mini tools on click. Review the import before saving it locally."
+  },
+  "title": {
+    "message": "Click on the local dashboard to sync RedNote"
+  },
+  "openBoard": {
+    "message": "Open the RedNote connection dialog on the local dashboard first."
+  },
+  "selectSource": {
+    "message": "Select RedNote under Platforms before clicking the extension."
+  }
+}

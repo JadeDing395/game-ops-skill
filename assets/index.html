@@ -219,15 +219,503 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.g
 .track-card .track-copy{display:block;overflow:visible}
 .track-foot{margin-top:auto}
 @media(max-width:550px){header nav{width:100%}.brand{font-size:17px}.game-card .front .figs b{white-space:normal}#health button{margin-left:0}.track-card .turn{min-height:372px}}
+#language{font-weight:600;white-space:nowrap;padding:7px 12px}
+html:lang(en) .tile .val b{font-size:clamp(19px,2.2vw,28px);white-space:normal}
+html:lang(en) .track-card .track-summary b{font-size:13px;line-height:1.4}
+html:lang(en) .game-card .front .figs small{white-space:normal;line-height:1.3}
+html:lang(en) .game-card .front .figs b{white-space:normal}
+html:lang(en) .metric,html:lang(en) .channel-card{overflow-wrap:anywhere;min-width:0}
+html:lang(en) .track-card .track-summary>div{min-width:0;padding:10px 8px}
+html:lang(en) .channel-status,html:lang(en) .pico{white-space:normal}
+html:lang(en) .tools,html:lang(en) nav{min-width:0}
+html:lang(en) nav button{padding-inline:9px}
+html:lang(en) #master .tools{flex-wrap:wrap}
+@media(max-width:710px){html:lang(en) nav button{padding:7px 2px;font-size:clamp(11px,3.2vw,14px)}html:lang(en) .tabs button{padding-inline:8px}html:lang(en) #stamp{flex-basis:100%}html:lang(en) .track-card .track-summary{grid-template-columns:1fr}html:lang(en) .track-summary>div{display:flex;justify-content:space-between;gap:8px}html:lang(en) .track-card.flipped .turn{min-height:610px}}
 </style>
-<main><header><div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7Q14 5 22 7C25 9 28 23 23 22L18 18H10L5 22C0 23 3 9 6 7Z"/><path d="M7 12H12M9.5 9.5V14.5"/><circle cx="18" cy="13" r="1" stroke="#ffffff"/><circle cx="21" cy="10" r="1" stroke="#ffffff"/></svg></div>游戏运营看板</div><nav id="nav"></nav><div class="tools"><small id="stamp"></small><button id="sync">刷新数据</button></div></header>
+<main><header><div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7Q14 5 22 7C25 9 28 23 23 22L18 18H10L5 22C0 23 3 9 6 7Z"/><path d="M7 12H12M9.5 9.5V14.5"/><circle cx="18" cy="13" r="1" stroke="#ffffff"/><circle cx="21" cy="10" r="1" stroke="#ffffff"/></svg></div><span id="brand-name">Game Ops</span></div><nav id="nav"></nav><div class="tools"><small id="stamp"></small><button type="button" id="language" aria-label="Switch language">EN / 中文</button><button id="sync">刷新数据</button></div></header>
 <div class="footnote" id="health"></div>
-<section id="root"><h2>游戏运营看板</h2><p>正在载入翻卡预览。如果页面停在这里，请下载完整文件，用支持 JavaScript 的浏览器打开。</p></section>
-<footer style="text-align:center;padding:18px 0">Game Ops · © 2026 <a href="https://github.com/JadeDing395/game-ops-skill" target="_blank" rel="noopener noreferrer">JadeDing395 ↗</a>　<a href="https://github.com/JadeDing395/game-ops-skill/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">自用许可</a></footer>
+<section id="root"><h2>Game Ops</h2><p>Open the full HTML file in a browser with JavaScript enabled. 正在载入翻卡预览。如果页面停在这里，请下载完整文件，用支持 JavaScript 的浏览器打开。</p></section>
+<footer style="text-align:center;padding:18px 0">Game Ops · © 2026 <a href="https://github.com/JadeDing395/game-ops-skill" target="_blank" rel="noopener noreferrer">JadeDing395 ↗</a>　<a href="https://github.com/JadeDing395/game-ops-skill/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" id="license">License</a></footer>
 </main>
 <dialog id="modal"></dialog>
 <script id="snapshot" type="application/json"></script>
 <script>
+// Translate UI labels only. Platform identifiers, account bindings and user text stay intact.
+const EN = Object.freeze({
+ "TapTap Play 未授权或统计窗口不匹配":"Check TapTap authorization and reporting periods.",
+ "TapTap 作品与绑定账号不匹配，请检查账号":"These games do not match the linked TapTap account.",
+ "账号与绑定不一致，请使用独立档案":"Account mismatch. Use a separate profile.",
+ "需要核实作品清单":"Verify the game list.",
+ "缺少账号数据":"Account data missing.",
+ "作品 ID 缺失或重复":"Missing or duplicate item ID.",
+ "本轮作品清单缺项，请核实后重试":"Incomplete game list. Check it and try again.",
+ "采集时间晚于当前时间或早于上次同步":"Collection time is in the future or before the last sync.",
+ "仅保留无参数的公开 HTTPS 链接":"Use a public HTTPS link without parameters.",
+ "演示账号": "Demo account",
+ "灯塔邮差": "Lighthouse Mail",
+ "首封信出现时，让收件人的屋顶亮起一次，检验玩家能否更快找到投递点。": "Flash the recipient’s roof once when the first letter appears. Can players find the right house faster?",
+ "约 30 分钟": "About 30 min",
+ "前后各 7 天曝光都达到 500 次，上手率从 10% 提升到 12%，人均游玩不低于 114 秒。": "Compare two full weeks with at least 500 impressions each. Raise the start rate from 10% to 12% while keeping average playtime at 114 seconds or more.",
+ "转动灯塔，让小船沿着光路送信。": "Turn the lighthouse beam to guide a mail boat home.",
+ "示例反馈 · 第一封信不知道要送去哪栋房子。": "Sample feedback · I couldn’t tell which house should get the first letter.",
+ "模拟评论区": "Sample comments",
+ "橘子落日": "Citrus Sunset",
+ "合成后只增加一次落点预告，观察首局结束前的误触。": "After a merge, preview the next landing spot once. Count accidental taps in the first round.",
+ "约 45 分钟": "About 45 min",
+ "各记录 20 次首局，误触次数下降且首局完成率不降低。": "Observe 20 first rounds per version. Look for fewer accidental taps without a drop in completion.",
+ "把相同大小的果子合成一轮落日。": "Merge matching fruit to make a sunset.",
+ "雪峰快线": "Snowbound Express",
+ "只缩短发车动画，观察首轮完成率。": "Shorten the departure animation and check first-round completion.",
+ "约 20 分钟": "About 20 min",
+ "首轮完成率提高，次日留存不下降。": "More players finish the first round without a drop in day-one retention.",
+ "在雪山间调整轨道，让末班车准点到站。": "Switch the tracks to get the last train through the mountains on time.",
+ "网易神游": "NetEase Shenyou",
+ "小红书小工具": "RedNote Mini Tools",
+ "小红书": "RedNote",
+ "你能帮小船找到亮灯的屋顶吗？": "Can you guide the boat to the glowing roof?",
+ "观察中": "Monitoring",
+ "一封迷路的信": "A letter lost at sea",
+ "录下小船第一次靠岸的 8 秒，封面停在两栋小屋之间。": "Record the first eight seconds of docking. Freeze the cover frame between the two cottages.",
+ "如果只能亮一盏灯，你猜收件人住左边还是右边？": "If you could light up one house, which would you pick? Left or right?",
+ "待平台提供": "Unavailable",
+ "游戏总览": "Overview",
+ "平台数据": "Analytics",
+ "玩家评价": "Feedback",
+ "优化跟踪": "Experiments",
+ "账号运营": "Social",
+ "发布平台": "Platforms",
+ "今天": "Today",
+ "近 7 天": "7 days",
+ "近 30 天": "30 days",
+ "累计": "All time",
+ "发后 24 小时": "First 24 hours",
+ "打开作品": "Open item",
+ "待接入": "Not connected",
+ "（详细数据）": " (details)",
+ "曝光": "Impressions",
+ "玩家": "Players",
+ "游玩次数": "Plays",
+ "上手率": "Start rate",
+ "人均秒": "Avg. seconds",
+ "次日留存": "Day 1 retention",
+ "点赞": "Likes",
+ "评论": "Comments",
+ "收藏": "Saves",
+ "转发 / 分享": "Reposts / shares",
+ "评分": "Rating",
+ "评分人数": "Ratings",
+ " 次曝光": " impressions",
+ "上手率 ": "Start rate ",
+ "人均 ": "Avg. ",
+ " 秒": "s",
+ " · 近 7 天": " · Last 7 days",
+ "待评估": "To estimate",
+ " · 追平账号均值约多 ": " · Matching your average would add about ",
+ " 次上手曝光": " starts",
+ "待验证": "Planned",
+ "查看进展": "View progress",
+ "执行与复查": "Run and review",
+ "交给助手": "Ask assistant",
+ " 时 ": "h ",
+ " 分": "m",
+ " 分 ": "m ",
+ "去重玩家": "Unique players",
+ "观看人数": "Viewers",
+ "人均游玩": "Avg. playtime",
+ "累计游玩": "Total playtime",
+ "分享面板打开": "Share opens",
+ "复制链接": "Link copies",
+ "分享后试玩": "Plays via shares",
+ "加载失败": "Load failures",
+ "转发": "Reposts",
+ "列表累计使用人数": "Lifetime users",
+ "去重使用人数": "Unique users",
+ "使用次数": "Uses",
+ "打开游戏": "Open game",
+ " · 截至 ": " · As of ",
+ "玩家反馈（已核实）　": "Verified feedback · ",
+ "查看完整数据": "View all stats",
+ "，同期账号 ": " vs. account average ",
+ "近 7 天 ": "Last 7 days · ",
+ " 次曝光，": " impressions, ",
+ " 次上手。": " starts. ",
+ "先积累试玩反馈，再判断是否调整。": "Gather playtest feedback before making a change.",
+ "继续观察上手率和人均时长。": "Track start rate and average playtime.",
+ "先看平台数据和玩家反馈，再确定调整方向。": "Review platform data and player feedback before choosing a change.",
+ "下一步": "Next step",
+ " 上线": " launch",
+ "查看数据": "View stats",
+ "总游玩": "Total playtime",
+ "累计使用": "Lifetime users",
+ "使用人数": "Users",
+ " 赞 · ": " likes · ",
+ " 评论": " comments",
+ "次日留存 ": "Day 1 retention ",
+ "，翻面查看": ", flip for details",
+ "翻面看详情 ↻": "Flip for details ↻",
+ "翻回 ↻": "Flip back ↻",
+ " 款": " games",
+ "没有匹配的游戏，请调整关键词或平台。": "No matching games. Try a different title or platform.",
+ "连接游戏账号后，即可查看作品。": "Connect a game account to see your releases.",
+ "游戏": "Game",
+ "上线平台": "Platforms",
+ "采集时间": "Collected at",
+ "数据截至": "Data through",
+ "平台": "Platform",
+ "作品 ID": "Item ID",
+ "统计窗口": "Period",
+ "玩家或使用人数": "Players or users",
+ "游玩或使用次数": "Plays or uses",
+ "上手曝光": "Impressions leading to play",
+ "总游玩秒": "Total seconds",
+ "累计使用人数": "Lifetime users",
+ "示例-": "demo-",
+ "游戏分平台明细-": "games-by-platform-",
+ "查看逐款数据": "View individual games",
+ "查看平台接入方式": "See connection options",
+ " 位玩家": " players",
+ " 次曝光 · ": " impressions · ",
+ " 游玩": " played",
+ " 次游玩": " plays",
+ " 人使用": " users",
+ " · 列表累计": " · Lifetime",
+ " 款上线": " live",
+ " 个平台已上线": " platforms",
+ "查看各平台表现和下一步建议": "Compare platforms and see what to try next",
+ "款已上线": "games live",
+ " 个平台 · ": " platforms · ",
+ " 条上线记录": " releases",
+ " 款跨平台发布，": " on multiple platforms, ",
+ " 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。": " on one. Each game counts once. Player counts stay separate by platform.",
+ "已上线的游戏会在这里展示，点「发布平台」查看各账号的同步情况。": "Your published games will appear here. Check Platforms for sync status.",
+ "全部游戏 ": "All games ",
+ "卡片": "Cards",
+ "列表": "List",
+ "搜索游戏名": "Search games",
+ "按平台筛选": "Filter by platform",
+ "全部作品": "All games",
+ "多平台上线": "Multi-platform",
+ "单平台上线": "Single platform",
+ "排序": "Sort by",
+ "平台数优先": "Platform count",
+ "玩家数": "Players",
+ "曝光数": "Impressions",
+ "总游玩时长": "Total playtime",
+ "人均时长": "Avg. playtime",
+ "导出分平台明细": "Export CSV",
+ "点卡片翻面看玩法、渠道数据和建议。": "Flip a card for platform stats and next steps.",
+ "点游戏名展开各平台数据。": "Select a game to compare platforms.",
+ " 数据。": " data.",
+ "多平台游戏优先展示 TapTap Play 数据。": "Multi-platform games show TapTap Play first.",
+ "玩家评价 · 近 7 天": "Player feedback · Last 7 days",
+ "表格为近 7 天数据，下方摘要按实际评论日期展示。评分人数为 0 时，平均分和好评率留空。": "The table covers the last seven days. Summaries show the original comment date. Unrated games have no average or five-star share.",
+ "均分": "Avg. rating",
+ "五星占比": "5-star share",
+ "账号表现": "Social accounts",
+ "按各平台实际统计周期展示。帖子的发后 24 小时数据单独记录。": "Reporting periods vary by platform. The first 24 hours of each post are tracked separately.",
+ "账号": "Account",
+ "统计范围": "Period",
+ "观看 / 播放": "Views / plays",
+ "分享 / 转发": "Shares / reposts",
+ "粉丝": "Followers",
+ "净增": "Net change",
+ "　主页访问 ": " · Profile visits ",
+ "　封面点击率 ": " · Cover CTR ",
+ "　完播率 ": " · Completion rate ",
+ "下一次发帖 · 10 分钟": "Next post · 10 minutes",
+ "查看配文": "View caption",
+ "发后复盘": "Post review",
+ "发布时记录帖子链接和粉丝基数。24 小时后复查互动及试玩点击，优先跟进能带来试玩或具体玩法反馈的选题。": "Save the link and follower count when you post. After 24 hours, check engagement and clicks to play. Follow up on posts that bring in players or specific feedback.",
+ "帖子": "Post",
+ "窗口": "Period",
+ "观看": "Views",
+ "试玩点击": "Play clicks",
+ "净增粉丝": "Net followers",
+ "截至采集": "At collection",
+ "记录帖子": "Log a post",
+ "身份待核实": "Account unverified",
+ "账号数据": "Account stats",
+ " 款游戏": " games",
+ "尚未同步": "No sync yet",
+ "上次未成功 · ": "Last sync failed · ",
+ "待复核": "Check account",
+ "已同步": "Synced",
+ "待连接": "Not connected",
+ "需提供入口": "URL needed",
+ "再次同步": "Sync again",
+ "连接平台": "Connect",
+ "从浏览器同步": "Sync from browser",
+ "助手协助接入": "Connect with assistant",
+ "查看接入方式": "How to connect",
+ "打开官网": "Official site",
+ "已同步 ": "Synced · ",
+ " 个游戏发布平台 · ": " game platforms · ",
+ " 个内容账号": " social accounts",
+ "这里仅显示你的连接状态。TapTap Play 确认工具授权后会自动导入，小红书可通过浏览器扩展导入，其他渠道由助手协助读取。无法读取后台时可提供官方导出文件。": "Only your actual connections appear here. TapTap Play imports after authorization. For RedNote, use the browser extension. For other platforms, ask your assistant to read an authorized dashboard or an official export.",
+ "游戏发布渠道": "Game platforms",
+ "内容账号": "Social accounts",
+ "第一次使用 · 安装一次浏览器扩展": "First time? Install the browser extension",
+ "用已登录小红书的 Chrome 打开 chrome://extensions，或在 Edge 打开 edge://extensions。开启开发者模式，点「加载已解压的扩展程序」，选择安装包里的 ": "Open chrome://extensions in Chrome or edge://extensions in Edge using the profile signed in to RedNote. Enable developer mode, choose Load unpacked and select the ",
+ " 文件夹。请保留该文件夹。": " folder. Keep it in place.",
+ "扩展只在你点击后读取本次打开的创作中心页面。无需提供密码、验证码或 Cookie。": "The extension reads Creator Center only when you click it. Never share passwords, verification codes or cookies.",
+ "我想用 WorkBuddy 同步": "Sync with WorkBuddy",
+ "在 WorkBuddy「设置 → 智能体 → 浏览器操控」里连接已登录的 Chrome 或 Edge，点击工具栏的 WorkBuddy 扩展确认已连接。在原任务中说「用已登录的独立浏览器同步": "In WorkBuddy, open Settings → Agent → Browser control. Connect the signed-in Chrome or Edge profile and check the WorkBuddy toolbar icon. In the original task, say “Sync ",
+ "，不要打开侧栏」。": " in my signed-in browser. Keep the sidebar closed.”",
+ "通知当前助手": "Notify assistant",
+ "读取创作首页的笔记概览，不含逐篇笔记。": "Read the post overview from Creator Center. Individual posts are excluded.",
+ "读取已发布小工具和列表累计使用人数，不含详细日统计。": "Read published mini tools and lifetime users from the list. Daily details are excluded.",
+ "保持这个弹窗打开。在当前浏览器的扩展菜单里点击 ": "Keep this dialog open. In your browser’s extensions menu, click ",
+ "Game Ops · 小红书同步": "Game Ops · RedNote Sync",
+ "。会用同一浏览器打开创作中心，已登录可直接读取。": ". It opens Creator Center in the same browser and uses your existing sign-in.",
+ "等你点击浏览器扩展。读取结果会先在这里预览。": "Click the extension to preview the results here.",
+ "这是离线页面。请解压安装包，双击 ": "This is an offline page. Unzip the package, then run ",
+ "（Mac）或 ": " (Mac) or ",
+ "（Windows），在已登录小红书的浏览器打开新看板，再选这个入口。": " (Windows). Open the new dashboard in the browser signed in to RedNote and choose this option again.",
+ "连接 ": "Connect ",
+ " · 累计使用 ": " · Lifetime users ",
+ " 至 ": " to ",
+ " · 曝光 ": " · Impressions ",
+ " · 观看 ": " · Views ",
+ "平台约数 · ": "Rounded by platform · ",
+ "小红书账号 ": "RedNote account ",
+ "更新此账号，其他账号不变。": "Only this account will be updated.",
+ "将单独添加此账号，请确认是你的账号。": "This account will be added separately. Check that it belongs to you.",
+ "确认导入": "Confirm import",
+ "本机有新数据，关闭预览后更新": "New data available. Close the preview to refresh.",
+ "连接已断开 · 请重新启动 GameOps": "Disconnected · Restart GameOps",
+ "请运行安装目录里的 ": "From the installation folder, run ",
+ "（Windows），在新打开的页面继续。也可以让助手「同步 TapTap Play」。": " (Windows). Continue in the new window or ask your assistant to sync TapTap Play.",
+ "导入 TapTap Play": "Import from TapTap Play",
+ "导入本账号的已上线游戏，以及今天、近 7 天和近 30 天的统计。不会发布、修改或回复。": "Import your published games and available stats for today, the last 7 days and the last 30 days. This flow only reads data.",
+ "首次使用将从 TapTap 官网下载并运行官方创作工具，需要 Node.js 18+。官方工具默认申请游戏发布权限，请核对后决定是否允许。授权保存在本机个人档案中。": "First use downloads and runs the official TapTap creator tool. Requires Node.js 18+. The tool requests publishing permission by default. Review the permissions before approving. Authorization stays in your local profile.",
+ "正在检查连接…": "Checking connection…",
+ "推荐先交给助手打开后台，登录后由助手核对作品。若自行打开，请确保助手能访问同一个浏览器窗口。": "Ask your assistant to open the creator dashboard and verify your games after you sign in. If you open it yourself, make sure the assistant can access the same browser window.",
+ "尚未核实独立入口。先核对网易神游是否已有这批作品，避免重复统计。也可以提供官方导出。": "No separate entry has been verified. Check NetEase Shenyou first to avoid duplicates, or provide an official export.",
+ "核对范围 · ": "Check · ",
+ "请助手带我接入": "Connect with my assistant",
+ "自行打开官方页面": "Open official page",
+ "只会将平台名称交给当前助手，读取成功后才会显示已同步。": "Only the platform name is sent to your assistant. Sync status changes after data is read.",
+ "在助手对话里说「同步": "Tell your assistant “Sync ",
+ "」即可。": "”.",
+ "浏览器拒绝了本机请求。请用系统浏览器打开本次连接页。": "The browser blocked this local request. Open the current connection page in your regular browser.",
+ "正在处理另一个平台，请先完成导入。": "Finish the other import first.",
+ "当前连接地址无效，请打开最新的连接页。": "This link has expired. Open the latest connection page.",
+ "本机服务返回错误 ": "Local service error ",
+ "。请重试。": ". Try again.",
+ "暂时连不上本机程序。请确认启动窗口仍在运行。": "Cannot reach the local service. Keep the launcher window open.",
+ "正在连接 TapTap Play…": "Connecting to TapTap Play…",
+ "重试连接": "Retry connection",
+ "连接并导入": "Connect and import",
+ "请保持本机启动窗口开启。只登录官网还需要确认工具授权。": "Keep the launcher open. Signing in to the site still requires tool authorization.",
+ "继续导入": "Resume import",
+ "重新授权": "Authorize again",
+ "前往 TapTap Play 确认授权": "Review access on TapTap Play",
+ "请核对官方页面的账号与权限。没有收到确认前，不会显示已同步。": "Check the account and permissions on the official page. Sync starts after approval.",
+ "如果启动窗口已关闭，双击 TapTap.command（Mac）或 TapTap.cmd（Windows）重新打开。已在官方页面确认过的授权会优先复用。": "If the launcher has closed, reopen TapTap.command (Mac) or TapTap.cmd (Windows). Existing approvals are checked first.",
+ "正在发送…": "Sending…",
+ "已提交「": "Sent “",
+ "」。请回到助手继续接入，当前尚未同步数据。": "”. Return to the assistant to continue. No data has synced yet.",
+ " 也可直接对助手说「同步": " You can also tell your assistant “Sync ",
+ "请先连接自己的游戏账号。": "Connect a game account first.",
+ "分享人数": "People sharing",
+ "截至 ": "As of ",
+ "分享面板打开 ": "Share opens ",
+ " 次 · 复制链接 ": " · Link copies ",
+ " 次 · 分享带来试玩 ": " · Plays via shares ",
+ " 次": "",
+ "复查窗口已到": "Review due",
+ "上线后观察中": "Monitoring",
+ "尚未记录上线": "Not launched",
+ "尚未记录可核实的同品类样本。": "No verified comparisons yet.",
+ "，翻面查看改动成本和复查进度": ", flip to review effort and progress",
+ "先同步数据，再确定一个可复验的改动。": "Sync stats first, then pick one change to test.",
+ "成本 ": "Effort ",
+ "翻面看成本与复查 ↻": "Flip for effort and progress ↻",
+ "改动成本": "Effort",
+ "当前状态": "Status",
+ "复查进度": "Review",
+ "完整 7 天复查": "7-day review",
+ "上线 ": "Launched ",
+ " · 计划复查 ": " · Review on ",
+ "记录上线后自动开始计时": "The review starts when you log the launch.",
+ "改动假设": "Hypothesis",
+ "暂无改动描述": "No change recorded",
+ "验收条件": "Success criteria",
+ "对比上线前后完整 7 天，确认主指标改善且保护指标稳定。": "Compare the full week before and after launch. Check that the main metric improves while the guardrail holds steady.",
+ "同品类观察": "Similar games",
+ "每次只改一个变量，记录成本、上线时间和完整 7 天复查": "Change one thing at a time. Log the effort, launch date and seven-day review.",
+ "翻卡查看改动成本与复查进度": "Flip a card to see effort and progress.",
+ "把同品类公开样本放进每张卡背面，和自己的平台数据放在同一条复查线上。": "Add public examples from similar games to the back of each card, then review them alongside your results.",
+ "同步作品数据后查看建议。": "Sync your games to see suggested experiments.",
+ "连接我的平台": "Connect platforms",
+ "选择同步平台": "Choose platform",
+ "刷新数据": "Refresh",
+ "示例预览 · 未使用个人数据": "Demo · No personal data",
+ "本机更新 ": "Updated locally ",
+ " 个渠道": " sources",
+ "账号接入 · 仅显示真实状态": "Connections · Actual status only",
+ "示例数据": "Demo",
+ "点击卡片翻面，查看平台表现与优化进度。同步后打开个人看板即可查看真实数据。": "Flip a card to explore performance and experiments. Sync an account to see your own data.",
+ "选择平台 →": "Choose platform →",
+ "TapTap Play 已同步 · ": "TapTap Play synced · ",
+ " 款已上线游戏": " games live",
+ "同步未完成 · ": "Sync incomplete · ",
+ "账号核实成功，当前没有已上线游戏。": "Account verified. No published games yet.",
+ "暂未同步已发布游戏。": "No published games synced yet.",
+ "连接游戏渠道": "Connect game platform",
+ "查看内容账号": "View social accounts",
+ "导出示例明细": "Export demo CSV",
+ "关闭": "Close",
+ "复制这段指令到当前助手的对话框。": "Paste this request into your assistant’s chat.",
+ "复制给助手": "Copy request",
+ " · 复查 ": " · Review ",
+ "上线前 7 天": "Week before launch",
+ "当前 7 天": "Last 7 days",
+ "已到复查时间，核对完整窗口和样本量。": "Review due. Check the full period and sample size.",
+ "等待完整的上线后 7 天。": "Waiting for seven full days after launch.",
+ "加载失败 ": "Load failures ",
+ " · 分享面板打开 ": " · Share opens ",
+ " · 复制链接 ": " · Link copies ",
+ "同款 · ": "Also on ",
+ "建议试改": "Suggested experiment",
+ "记录上线": "Log launch",
+ "/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。": "/game-ops Refresh my dashboard, verify connected accounts and update recommendations.",
+ "当前为示例预览": "Demo preview",
+ "示例用于体验翻卡，不能写入你的个人记录。请先在发布平台连接自己的账号。": "Sample actions cannot change your personal records. Connect your account under Platforms first.",
+ "选择平台": "Choose platform",
+ "/game-ops 记录一条已发布的游戏内容。请核实帖子链接、发布时间、账号和对应游戏，安排发后 24 小时复盘。": "/game-ops Log a published game post. Verify the link, publication time, account and game. Arrange a review after 24 hours.",
+ "/game-ops 请准备 ": "/game-ops Prepare the assets and caption for ",
+ " 的《": " post “",
+ "》素材和配文。": "”. ",
+ "\n请核对发帖时间，给出两条可互动的原帖链接和回复草稿，等我确认。": "\nCheck the publishing time, suggest two relevant posts with links and draft replies, then wait for my approval.",
+ "/game-ops 记录 ": "/game-ops Log the change to ",
+ "》的调整，核实上线时间和上线前 7 天基线。": "”. Verify the launch time and the seven-day baseline before launch. ",
+ "/game-ops 请为 ": "/game-ops Draft an update for ",
+ "》准备改版草稿。": "”. ",
+ "\n截至 ": "\nAs of ",
+ "，近 7 天曝光 ": ", last 7 days · impressions ",
+ "，上手率 ": ", start rate ",
+ "，玩家 ": ", players ",
+ "，人均 ": ", average ",
+ " 秒。": "s. ",
+ " 先给我可试玩版本。": " Show me a playable build first.",
+ "已复制": "Copied",
+ "请按 ⌘C 或 Ctrl+C 复制选中的文字": "Press ⌘C or Ctrl+C to copy the selected text.",
+ "小红书已导入 · ": "RedNote imported · ",
+ "游戏运营看板": "Game Ops",
+ "自用许可": "License",
+ "《": " “",
+ "B 站": "Bilibili",
+ "B 站 Toy": "Bilibili Toy",
+ "抖音": "Douyin",
+ "抖音兴趣卡": "Douyin Interest Cards",
+ "抖音小站": "Douyin Mini Sites",
+ "腾讯游点灵": "Tencent Youdianling",
+ "网易星匣": "NetEase Xingxia",
+ "预计 30 分钟": "About 30 min",
+ "把第一步可操作的目标放在首屏，增加一次短提示。用新玩家试走首轮。": "Show the first action on the opening screen with one short cue. Watch new players try it.",
+ "证据为同期账号对照，验证难度低": "Compared with your account for the same period. Easy to test.",
+ "对比上线前后各 7 天。上手率提高且人均时长稳定才保留，曝光不足 100 次继续观察。": "Compare full weeks before and after launch. Keep the change if start rate rises and average playtime holds steady. Wait for 100 impressions.",
+ "创作工作台 · 游戏数据": "Creator dashboard · Game stats",
+ "小工具 · 详细数据": "Mini tools · Detailed stats",
+ "作品管理 · 查看详情": "Manage games · Details",
+ "平台介绍 · 需进入玩具管理": "Open Toy management from the introduction page",
+ "创作者中心 · 需核实小站入口": "Creator Center · Verify the mini site page",
+ "创作者中心 · 需核实兴趣卡入口": "Creator Center · Verify the interest card page",
+ "创作页 · 需核实作品统计": "Creation page · Verify game stats",
+ "开发文档 · 需另行登录后台": "Developer docs · Sign in separately",
+ "TapTap 官网 · 需核实 Maker 入口": "TapTap home · Verify the Maker page",
+ "Your Games · 核对发布状态": "Your Games · Check release status",
+ "Unity Play 首页 · 需核实作品页": "Unity Play · Verify the game page",
+ "Creator Hub · Analytics": "Creator Hub · Analytics",
+ "开发者首页 · 需核实分析入口": "Developer home · Verify analytics",
+ "独立入口待核实 · 请先核对网易神游": "Separate page unverified · Check NetEase Shenyou first",
+ "个人主页 · 帖子": "Profile · Posts",
+ "笔记数据总览": "Post overview",
+ "视频数据": "Video stats",
+ "账号总览": "Account overview",
+ "官方工具格式已变化，已停止。请检查 TapTap Play 官方下载地址。": "The tool format changed. Check the official TapTap download page.",
+ "未能从 play.taptap.com 下载官方工具。请检查网络后重试。": "Could not download the tool from play.taptap.com. Check your connection and retry.",
+ "找不到 Node.js。请安装 Node.js 18 或更高版本，再重启连接页。": "Install Node.js 18 or later and restart the connection page.",
+ "TapTap Play 需要 Node.js 18 或更高版本。": "TapTap Play requires Node.js 18 or later.",
+ "请检查个人档案中的工具和授权文件。": "Check the tool and authorization files in your profile.",
+ "TapTap Play 响应超时，请检查网络并重试。": "TapTap Play timed out. Check your connection and retry.",
+ "官方工具未返回有效结果，请核对 Node.js 版本和网络。": "No valid response from the official tool. Check Node.js and your connection.",
+ "工具授权已失效，请重新授权。": "Authorization expired. Authorize again.",
+ "当前账号没有读取作品数据的权限。请核对创作者账号。": "Check the creator account. It cannot read game stats.",
+ "平台查询未成功，请检查网络或稍后重试。": "Request failed. Check the network or try later.",
+ "未能核实创作者 ID，已停止导入。": "Could not verify the creator ID. Import stopped.",
+ "未找到已确认的 TapTap Play 授权，请启动连接页。": "Start the connection page to authorize TapTap Play.",
+ "没有收到有效的 TapTap Play 官方授权链接。": "No valid TapTap authorization link was returned.",
+ "请在 TapTap Play 确认授权。完成后自动导入，无需返回点击。": "Approve access on TapTap Play. Import will start automatically.",
+ "在有效期内没有收到授权确认。请重新授权，若已批准可先尝试继续导入。": "Approval timed out. Try resuming if you already approved access, or authorize again.",
+ "账号已核实，正在获取已上线游戏…": "Account verified. Fetching published games…",
+ "平台作品列表不完整，已保留上次数据。": "Incomplete game list. Previous data kept.",
+ "无法判断作品的发布状态，已保留原看板。": "Unknown release status. Previous data kept.",
+ "已核对账号，但当前授权无法读取游戏统计。": "Account verified, but access to stats is unavailable.",
+ "统计和作品列表不一致，请确认账号后重新同步。": "Stats and game list do not match. Check your account and retry.",
+ "读取期间账号发生变化，未写入数据。": "The account changed during import. Nothing was saved.",
+ "已有一次导入正在运行，请回到先前的连接页。": "An import is already running. Return to the original connection page.",
+ "正在准备 TapTap Play 官方工具…": "Preparing the official TapTap tool…",
+ "授权账号与原档案不一致。请用原账号重新授权，或为新账号创建独立档案。": "Account mismatch. Use your original account or create a separate profile.",
+ "本次未读到已上线游戏，已保留之前的作品。请检查当前账号。": "No live games returned. Check the account. Previous games kept.",
+ "作品数据未通过校验，原看板已保留。": "Validation failed. Previous data kept.",
+ "统计日期格式无法确认": "Unrecognized reporting dates.",
+ "仅支持近期完整的 7 日或 30 日概览": "Select a recent complete 7-day or 30-day overview.",
+ "请核实账号和平台": "Verify the account and platform.",
+ "该账号有重复绑定，请先核实": "Duplicate account binding. Check your profile.",
+ "账号统计不完整": "Incomplete account stats.",
+ "没有可核实的已发布作品": "No verified published games.",
+ "小工具标识或标题无效": "Invalid mini tool ID or title.",
+ "累计人数无效": "Invalid lifetime count.",
+ "可见清单缺少已绑定的小工具，暂不覆盖。请让助手核实分页和发布状态。": "Some linked tools are missing. Check pagination and publication status before updating.",
+ "仅列表累计，详细窗口请另行同步": "Lifetime count only. Sync detailed periods separately.",
+ "当前数据早于已保存记录": "Older than the saved data.",
+ "数据或账号未通过校验，原档案未改变": "Could not verify the account or data. Profile unchanged.",
+ "正在更新，请重新载入": "Updating. Reload the page.",
+ "账号已核实，当前没有已上线游戏。": "Account verified. No games published yet.",
+ "导入未完成。请检查官方工具、文件权限和网络后重试。": "Import failed. Check the official tool, file access and network.",
+ "无法确认小红书数据，请重新读取": "Could not verify RedNote data. Try reading again.",
+ "本机档案正忙或无法写入，请稍后重试。": "Local profile busy or unavailable. Try again later.",
+ "正在检查本机授权…": "Checking local authorization…",
+ "等待页面超时": "Page timed out.",
+ "等待小红书页面加载。请在新标签页完成登录，保留本窗口。": "Waiting for RedNote. Sign in on the new tab and leave this window open.",
+ "请先在本机看板打开小红书的连接弹窗": "First open RedNote on the local dashboard.",
+ "请在发布平台中选择小红书，再点扩展": "Choose RedNote under Platforms, then click the extension.",
+ "未能核对账号或读取完整字段。请检查登录、统计周期或已发布小工具，再点扩展重试。旧数据未变。": "Incomplete data or unverified account. Check sign-in, reporting dates or published mini tools and retry. Previous data kept.",
+ "观看数": "Views",
+ "封面点击率": "Cover CTR",
+ "视频完播率": "Completion",
+ "点赞数": "Likes",
+ "评论数": "Comments",
+ "收藏数": "Saves",
+ "分享数": "Shares",
+ "净涨粉": "Net followers",
+ "主页访客": "Profile visits"
+})
+let lang = /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en'
+try {
+ const saved = localStorage.getItem('game-ops.language')
+ if (saved==='zh'||saved==='en') lang=saved
+} catch {} // Local HTML and private browsing can disable storage.
+function tr(text){
+ return lang==='en' && Object.prototype.hasOwnProperty.call(EN,text) ? EN[text] : text
+}
+function statusText(text){
+ if(lang!=='en'||!text)return text
+ return tr(text).replace(/^找到 (\d+) 款已上线游戏，正在读取 (\d+) 天统计…$/, 'Found $1 live games. Reading $2-day stats…')
+  .replace(/^已同步 (\d+) 款已上线游戏。$/, 'Synced $1 live games.')
+  .replace(/^(\S+) 至 (\S+) · 首页概览(（含平台约数）)?$/,(_,a,b,r)=>a+' to '+b+' · Overview'+(r?' (rounded)':''))
+  .replace(/^已发布小工具 · 列表累计，采集于 /,'Published mini tools · Lifetime count collected on ')
+  .replace('。其他窗口为旧记录，截至 ','. Other periods last updated on ')
+}
+function languageHeader(){
+ document.documentElement.lang=lang==='en'?'en':'zh-CN'
+ document.title=$('brand-name').textContent=tr('游戏运营看板')
+ $('license').textContent=tr('自用许可')
+ $('language').textContent=lang==='en'?'中文':'English'
+ $('language').ariaLabel=lang==='en'?'中文 · Switch to Chinese':'English · 切换到英文'
+}
 const real = JSON.parse(document.getElementById('snapshot').textContent || '{}')
 const catalog = real.channels || [["TapTap Play", "https://play.taptap.com/", "创作工作台 · 游戏数据"], ["小红书小工具", "https://creator.xiaohongshu.com/new/red-app", "小工具 · 详细数据"], ["网易神游", "https://game.virtualoverapp.com/creator/center?section=works", "作品管理 · 查看详情"], ["B 站 Toy", "https://www.bilibili.com/toy/intro", "平台介绍 · 需进入玩具管理"], ["抖音小站", "https://creator.douyin.com/", "创作者中心 · 需核实小站入口"], ["抖音兴趣卡", "https://creator.douyin.com/", "创作者中心 · 需核实兴趣卡入口"], ["腾讯游点灵", "https://craft.qq.com/chat", "创作页 · 需核实作品统计"], ["YouTube Playables", "https://developers.google.com/youtube/gaming/playables", "开发文档 · 需另行登录后台"], ["TapTap Maker", "https://www.taptap.cn/", "TapTap 官网 · 需核实 Maker 入口"], ["Google Playground", "https://playground.google/yourgames", "Your Games · 核对发布状态"], ["Unity Spark", "https://play.unity.com/", "Unity Play 首页 · 需核实作品页"], ["Roblox Build", "https://create.roblox.com/dashboard/creations", "Creator Hub · Analytics"], ["Meta Horizon", "https://developers.meta.com/horizon/", "开发者首页 · 需核实分析入口"], ["网易星匣", "", "独立入口待核实 · 请先核对网易神游"], ["X", "https://x.com/home", "个人主页 · 帖子"], ["小红书", "https://creator.xiaohongshu.com/new/home", "笔记数据总览"], ["B 站", "https://member.bilibili.com/platform/home", "视频数据"], ["抖音", "https://creator.douyin.com/creator-micro/home", "账号总览"]]
 const live = real.sources || {}
@@ -259,7 +747,11 @@ function example(){
  }
  return preview
 }
-const D = demo ? example() : real
+const D = demo ? example() : {...real,channels:catalog}
+// Only built-in copy has translations. Never guess translations of creator content.
+const sample=v=>demo?tr(v):v
+const platformLabel=p=>String(p??'').replace(/^[^#]+/,base=>tr(base))
+
 function illustration(id){
  const scene={
  harbor:'<rect width="400" height="210" fill="#e5d8c5"/><circle cx="295" cy="74" r="48" fill="#c76541"/><path fill="#958575" d="M0 128L82 86L158 134L231 104L400 147V210H0Z"/><path fill="#393530" d="M0 134Q90 114 190 142T400 144V210H0Z"/><path fill="#fffaf2" d="M96 139L109 57H132L145 139Z M213 163H284L267 177H230Z M246 158V108L218 158Z"/><path fill="#b94e35" d="M104 86H137L140 105H101Z M99 53L120 35L142 53Z M249 112L275 154H249Z"/><path stroke="#fff3df" d="M60 162H156M191 186H302M306 162H390" stroke-width="2"/>',
@@ -272,8 +764,8 @@ if(demo)for(const s of Object.values(D.sources))for(const r of s.rows)if(r.game)
 
 const $ = id=>document.getElementById(id)
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const fmt = v=>v==null?'—':v.toLocaleString('zh-CN')
-const missing = (v,label='待平台提供')=>v==null?label:fmt(v)
+const fmt = v=>v==null?'—':v.toLocaleString(lang==='en'?'en-US':'zh-CN')
+const missing = (v,label=tr('待平台提供'))=>v==null?label:fmt(v)
 const pct = v=>v==null?'—':(100*v).toFixed(1)+'%'
 const rate = m=>m.impressions && m.took!=null?m.took/m.impressions:null
 const sources = D.sources, tap = sources['TapTap Play']||{}
@@ -282,27 +774,28 @@ const socialPlatforms = D.channels.slice(14).map(c=>c[0])
 const sourceBase = p=>String(p||'').split('#',1)[0]
 const socialKeys = Object.keys(sources).filter(p=>socialPlatforms.includes(sourceBase(p)))
 const isSocialKey = p=>socialPlatforms.includes(sourceBase(p))
-const displayPlatform = p=>{const base=sourceBase(p), account=sources[p]?.account; return p.includes('#')&&account?base+' · '+account:base}
+const displayPlatform = p=>{const base=sourceBase(p), account=sources[p]?.account; return p.includes('#')&&account?tr(base)+' · '+account:tr(base)}
 const games = gameNames.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))
 const items = [...games,...socialKeys.flatMap(p=>(sources[p]?.rows||[]).map(r=>({...r,p})))]
 const tabs = ['游戏总览','平台数据','玩家评价','优化跟踪','账号运营','发布平台']
 const periods = {'1':'今天','7':'近 7 天','30':'近 30 天','all':'累计','24h':'发后 24 小时'}
-let view=real.bridge&&!real.imported?5:0, day='7', platform='', query='', sort='coverage', cardMode=true, opened=-1
+let view=real.bridge&&!real.imported?real.liveMode&&!demo?(Object.keys(live).every(isSocialKey)?4:0):5:0, day='7', platform='', query='', sort='coverage', cardMode=true, opened=-1
 const metrics = (m,fields)=>'<div class="metrics">'+fields.map(([label,v])=>'<div class="metric"><span>'+label+'</span><b>'+v+'</b></div>').join('')+'</div>'
 const action = (name,fn,cls='')=>'<button class="'+cls+'" data-act="'+esc(fn)+'">'+name+'</button>'
-const ref = (url,label='打开作品')=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':''
+const ref = (url,label=tr('打开作品'))=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':''
 const cover = r=>r.art?'<img alt="" src="'+esc(r.art)+'">':''
-const date = s=>esc(s?.through||'待接入')
-const fields = m=>[['曝光',fmt(m.impressions)],['玩家',fmt(m.players)],['游玩次数',fmt(m.uses)],['上手率',pct(rate(m))],['人均秒',fmt(m.mean)],['次日留存',pct(m.d1)],['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],['转发 / 分享',fmt(m.shares)],['评分',fmt(m.stars)],['评分人数',fmt(m.ratings)]]
+const date = s=>esc(s?.through||tr('待接入'))
+const windowDate=s=>day!=='all'&&s?.detailThrough?esc(s.detailThrough)+tr('（详细数据）'):date(s)
+const fields = m=>[[tr('曝光'),fmt(m.impressions)],[tr('玩家'),fmt(m.players)],[tr('游玩次数'),fmt(m.uses)],[tr('上手率'),pct(rate(m))],[tr('人均秒'),fmt(m.mean)],[tr('次日留存'),pct(m.d1)],[tr('点赞'),fmt(m.likes)],[tr('评论'),fmt(m.comments)],[tr('收藏'),fmt(m.bookmarks)],[tr('转发 / 分享'),fmt(m.shares)],[tr('评分'),fmt(m.stars)],[tr('评分人数'),fmt(m.ratings)]]
 const key = r=>r.p+'/'+r.id
 const mFor = r=>r.periods[day]||{}
 const taskList = games.filter(r=>r.action).sort((a,b)=>(b.periods[7]?.impressions||0)-(a.periods[7]?.impressions||0))
 function tasks(list){
  return list.map(r=>{
   const m=r.periods[7]||{}, base=tap.periods?.[7]||{}, record=D.changes[key(r)]
-  const evidence=[m.impressions!=null?fmt(m.impressions)+' 次曝光':'',rate(m)!=null?'上手率 '+pct(rate(m)):'',m.mean!=null?'人均 '+fmt(m.mean)+' 秒':''].filter(Boolean).join(' · ')
+  const evidence=[m.impressions!=null?fmt(m.impressions)+tr(' 次曝光'):'',rate(m)!=null?tr('上手率 ')+pct(rate(m)):'',m.mean!=null?tr('人均 ')+fmt(m.mean)+tr(' 秒'):''].filter(Boolean).join(' · ')
   const gap=r.p==="TapTap Play"&&rate(m)!=null&&rate(base)!=null?Math.round((rate(base)-rate(m))*m.impressions):0
-  return '<article class="task"><div class="pair">'+cover(r)+'<div><h3>'+esc(r.title)+'</h3><small>'+esc(r.p)+' · 近 7 天</small></div></div><div class="sub">'+evidence+'</div><p>'+esc(r.action)+'</p><small>'+esc(r.cost||'待评估')+(gap>0?' · 追平账号均值约多 '+gap+' 次上手曝光':'')+'</small><div class="status"><b>'+esc(record?.status||'待验证')+'</b><p>'+esc(r.target)+'</p></div><div class="row">'+action(record?'查看进展':'执行与复查','detail:'+items.indexOf(r))+action('交给助手','send:'+items.indexOf(r),'cta')+'</div></article>'
+  return '<article class="task"><div class="pair">'+cover(r)+'<div><h3>'+esc(sample(r.title))+'</h3><small>'+esc(platformLabel(r.p))+tr(' · 近 7 天')+'</small></div></div><div class="sub">'+evidence+'</div><p>'+esc(tr(r.action))+'</p><small>'+esc(tr(r.cost)||tr('待评估'))+(gap>0?tr(' · 追平账号均值约多 ')+gap+tr(' 次上手曝光'):'')+'</small><div class="status"><b>'+esc(tr(record?.status)||tr('待验证'))+'</b><p>'+esc(tr(r.target))+'</p></div><div class="row">'+action(record?tr('查看进展'):tr('执行与复查'),'detail:'+items.indexOf(r))+action(tr('交给助手'),'send:'+items.indexOf(r),'cta')+'</div></article>'
  }).join('')
 }
 function table(headers,rows){
@@ -316,61 +809,61 @@ for(const row of games){
  groups.get(id).push(row)
 }
 const portfolio=[...groups.values()].map(rows=>({rows,main:rows[0]}))
-const duration=sec=>sec==null?'—':sec>=3600?Math.floor(sec/3600)+' 时 '+Math.floor(sec%3600/60)+' 分':sec>=60?Math.floor(sec/60)+' 分 '+Math.round(sec%60)+' 秒':Math.round(sec)+' 秒'
+const duration=sec=>sec==null?'—':sec>=3600?Math.floor(sec/3600)+tr(' 时 ')+Math.floor(sec%3600/60)+tr(' 分'):sec>=60?Math.floor(sec/60)+tr(' 分 ')+Math.round(sec%60)+tr(' 秒'):Math.round(sec)+tr(' 秒')
 const chip=p=>'<span class="pico '+(sourceBase(p)==='网易神游'?'n':sourceBase(p)==='小红书小工具'?'x':'')+'">'+esc(displayPlatform(p))+'</span>'
 const fig=(label,v)=>'<div><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>'
 const coverage=g=>new Set(g.rows.map(r=>sourceBase(r.p))).size
 const channelsOf=g=>g.rows.map(r=>chip(r.p)).join('')
 const primary=g=>g.rows.find(r=>r.p===platform)||g.main
-const periodPicker=()=>'<div class="tabs">'+['1','7','30','all'].map(d=>action(periods[d],'days:'+d,d===day?'on':'')).join('')+'</div>'
+const periodPicker=()=>'<div class="tabs">'+['1','7','30','all'].map(d=>action(tr(periods[d]),'days:'+d,d===day?'on':'')).join('')+'</div>'
 const icon=document.querySelector('.logo').innerHTML
 function sheet(r){
  const m=mFor(r),s=sources[r.p]
  const data=sourceBase(r.p)===TAP?[
-  ['去重玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['观看人数',fmt(m.viewers)],
-  ['上手率',pct(rate(m))],['人均游玩',duration(m.mean)],['累计游玩',duration(m.play)],
-  ['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],
-  ['分享面板打开',fmt(m.shareOpens)],['复制链接',fmt(m.shareCopies)],['分享后试玩',fmt(m.sharePlayed)],
-  ['加载失败',fmt(m.fails)],['转发',fmt(m.shares)]
+  [tr('去重玩家'),fmt(m.players)],[tr('曝光'),fmt(m.impressions)],[tr('观看人数'),fmt(m.viewers)],
+  [tr('上手率'),pct(rate(m))],[tr('人均游玩'),duration(m.mean)],[tr('累计游玩'),duration(m.play)],
+  [tr('点赞'),fmt(m.likes)],[tr('评论'),fmt(m.comments)],[tr('收藏'),fmt(m.bookmarks)],
+  [tr('分享面板打开'),fmt(m.shareOpens)],[tr('复制链接'),fmt(m.shareCopies)],[tr('分享后试玩'),fmt(m.sharePlayed)],
+  [tr('加载失败'),fmt(m.fails)],[tr('转发'),fmt(m.shares)]
  ]:sourceBase(r.p)==='小红书小工具'?[
-  ['列表累计使用人数',missing(r.periods.all?.players)],['去重使用人数',fmt(m.players)],['使用次数',fmt(m.uses)],['次日留存',pct(m.d1)]
+  [tr('列表累计使用人数'),missing(r.periods.all?.players)],[tr('去重使用人数'),fmt(m.players)],[tr('使用次数'),fmt(m.uses)],[tr('次日留存'),pct(m.d1)]
  ]:fields(m)
- return '<section class="sheet"><div class="line">'+chip(r.p)+ref(r.link,'打开游戏')+'</div>'+
+ return '<section class="sheet"><div class="line">'+chip(r.p)+ref(r.link,tr('打开游戏'))+'</div>'+
   '<div class="figs">'+data.map(pair=>fig(...pair)).join('')+'</div>'+
-  '<small>'+periods[day]+' · 截至 '+date(s)+' · '+esc(r.id)+'</small>'+
-  (r.note?'<p>'+esc(r.note)+'</p>':'')+(r.feedbackVerified===true&&r.feedback?'<p>玩家反馈（已核实）　'+esc(r.feedback)+'</p>':'')+
-  '<div class="tools">'+action('查看完整数据','detail:'+items.indexOf(r))+'</div></section>'
+  '<small>'+tr(periods[day])+tr(' · 截至 ')+windowDate(s)+' · '+esc(r.id)+'</small>'+
+  (r.note?'<p>'+esc(statusText(r.note))+'</p>':'')+(r.feedbackVerified===true&&r.feedback?'<p>'+tr('玩家反馈（已核实）　')+esc(sample(r.feedback))+'</p>':'')+
+  '<div class="tools">'+action(tr('查看完整数据'),'detail:'+items.indexOf(r))+'</div></section>'
 }
 function reviewText(r){
  const m=r.periods[7]||{}
- return esc(r.review?.replace(/^上手率 .*? · /,'上手率 '+pct(rate(m))+'，同期账号 '+pct(rate(tap.periods?.[7]||{}))+' · '))
+ return esc(tr(r.review)?.replace(/^上手率 .*? · /,tr('上手率 ')+pct(rate(m))+tr('，同期账号 ')+pct(rate(tap.periods?.[7]||{}))+' · '))
 }
 function advice(g){
  const r=g.rows.find(x=>D.changes[key(x)])||g.rows.find(x=>x.action)||g.main
  const id=items.indexOf(r),c=D.changes[key(r)],m=r.periods[7]||{}
- const reason=r.action?esc(r.action):r.feedbackVerified&&r.feedback?esc(r.feedback):m.impressions!=null&&m.took!=null?
-  '近 7 天 '+fmt(m.impressions)+' 次曝光，'+fmt(m.took)+' 次上手。'+(m.impressions<100?'先积累试玩反馈，再判断是否调整。':'继续观察上手率和人均时长。'):'先看平台数据和玩家反馈，再确定调整方向。'
- return '<div class="advice"><b>下一步</b><p>'+reason+'</p>'+
-  (r.action?'<p class="muted">'+esc(r.cost)+(r.review?' · '+reviewText(r):'')+'</p>':'')+
-  (c?'<p>'+esc(c.status||'观察中')+' · '+esc(c.date)+' 上线</p>':'')+
-  '<div class="tools">'+(r.action?action('优化跟踪','detail:'+id)+action('交给助手','send:'+id,'cta'):action('查看数据','detail:'+id))+'</div></div>'
+ const reason=r.action?esc(tr(r.action)):r.feedbackVerified&&r.feedback?esc(sample(r.feedback)):m.impressions!=null&&m.took!=null?
+  tr('近 7 天 ')+fmt(m.impressions)+tr(' 次曝光，')+fmt(m.took)+tr(' 次上手。')+(m.impressions<100?tr('先积累试玩反馈，再判断是否调整。'):tr('继续观察上手率和人均时长。')):tr('先看平台数据和玩家反馈，再确定调整方向。')
+ return '<div class="advice"><b>'+tr('下一步')+'</b><p>'+reason+'</p>'+
+  (r.action?'<p class="muted">'+esc(tr(r.cost))+(r.review?' · '+reviewText(r):'')+'</p>':'')+
+  (c?'<p>'+esc(tr(c.status)||tr('观察中'))+' · '+esc(c.date)+tr(' 上线')+'</p>':'')+
+  '<div class="tools">'+(r.action?action(tr('优化跟踪'),'detail:'+id)+action(tr('交给助手'),'send:'+id,'cta'):action(tr('查看数据'),'detail:'+id))+'</div></div>'
 }
 function gameCard(g){
  const r=primary(g),m=mFor(r),info=g.main
  const summary=sourceBase(r.p)===TAP?
-  [['玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['总游玩',duration(m.play)]]:
-  sourceBase(r.p)==='小红书小工具'?[['累计使用',missing(r.periods.all?.players)],['使用人数',fmt(m.players)],['使用次数',fmt(m.uses)]]:
-  [['玩家',fmt(m.players)],['游玩次数',fmt(m.uses)],['人均游玩',duration(m.mean)]]
- const detail=sourceBase(r.p)===TAP?'上手率 '+pct(rate(m))+' · '+fmt(m.likes)+' 赞 · '+fmt(m.comments)+' 评论':
-  '次日留存 '+pct(m.d1)+' · '+fmt(m.likes)+' 赞 · '+fmt(m.comments)+' 评论'
+  [[tr('玩家'),fmt(m.players)],[tr('曝光'),fmt(m.impressions)],[tr('总游玩'),duration(m.play)]]:
+  sourceBase(r.p)==='小红书小工具'?[[tr('累计使用'),missing(r.periods.all?.players)],[tr('使用人数'),fmt(m.players)],[tr('使用次数'),fmt(m.uses)]]:
+  [[tr('玩家'),fmt(m.players)],[tr('游玩次数'),fmt(m.uses)],[tr('人均游玩'),duration(m.mean)]]
+ const detail=sourceBase(r.p)===TAP?tr('上手率 ')+pct(rate(m))+' · '+fmt(m.likes)+tr(' 赞 · ')+fmt(m.comments)+tr(' 评论'):
+  tr('次日留存 ')+pct(m.d1)+' · '+fmt(m.likes)+tr(' 赞 · ')+fmt(m.comments)+tr(' 评论')
  return '<article class="game-card" data-id="'+portfolio.indexOf(g)+'"><div class="turn">'+
-  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(info.title)+'，翻面查看" aria-expanded="false">'+
+  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(sample(info.title))+tr('，翻面查看')+'" aria-expanded="false">'+
   (info.art?'<img loading="lazy" alt="" src="'+esc(info.art)+'">':'<div class="blank" aria-hidden="true">'+icon+'</div>')+
-  '<div class="info"><h3>'+esc(info.title)+'</h3><div class="sites">'+channelsOf(g)+'</div>'+
+  '<div class="info"><h3>'+esc(sample(info.title))+'</h3><div class="sites">'+channelsOf(g)+'</div>'+
   '<div class="figs">'+summary.map(pair=>fig(...pair)).join('')+'</div><small>'+detail+'</small>'+
-  '<span class="flip-label">翻面看详情 ↻</span></div></div>'+
-  '<div class="side back" inert><div class="line"><h3>'+esc(info.title)+'</h3><button class="return">翻回 ↻</button></div>'+
-  (info.hint?'<p>'+esc(info.hint)+'</p>':'')+advice(g)+g.rows.map(sheet).join('')+'</div></div></article>'
+  '<span class="flip-label">'+tr('翻面看详情 ↻')+'</span></div></div>'+
+  '<div class="side back" inert><div class="line"><h3>'+esc(sample(info.title))+'</h3><button class="return">'+tr('翻回 ↻')+'</button></div>'+
+  (info.hint?'<p>'+esc(sample(info.hint))+'</p>':'')+advice(g)+g.rows.map(sheet).join('')+'</div></div></article>'
 }
 function flipCard(event){
  const card=event.target.closest('.game-card')
@@ -398,79 +891,80 @@ function filtered(){
  }
  return portfolio.filter(g=>{
   const match=platform==='multi'?coverage(g)>1:platform==='single'?coverage(g)===1:!platform||g.rows.some(r=>r.p===platform)
-  return match&&g.rows.some(r=>(r.title+' '+r.id+' '+r.p).toLowerCase().includes(query.trim().toLowerCase()))
+  return match&&g.rows.some(r=>(r.title+' '+(demo?EN[r.title]:'')+' '+r.id+' '+r.p+' '+platformLabel(r.p)).toLowerCase().includes(query.trim().toLowerCase()))
  }).sort((a,b)=>score(b)-score(a)||(mFor(primary(b)).players??-1)-(mFor(primary(a)).players??-1))
 }
 function matrix(){
  const list=filtered(),panel=$('matrix')
- $('qty').textContent=list.length+' 款'
+ $('qty').textContent=lang==='en'?'('+list.length+')':list.length+tr(' 款')
  $('dlall').disabled=!list.length
  panel.classList.toggle('cards',cardMode)
  panel.onclick=panel.onkeydown=cardMode?flipCard:null
  if(!list.length){
-  panel.innerHTML='<p class="empty">'+(portfolio.length?'没有匹配的游戏，请调整关键词或平台。':'连接游戏账号后，即可查看作品。')+'</p>'
+  panel.innerHTML='<p class="empty">'+(portfolio.length?tr('没有匹配的游戏，请调整关键词或平台。'):tr('连接游戏账号后，即可查看作品。'))+'</p>'
   return
  }
  if(cardMode){
   panel.innerHTML=list.map(gameCard).join('')
   return
  }
- panel.innerHTML='<div class="listitem labelrow"><span>游戏</span><span>上线平台</span><span class="cell">玩家</span><span class="cell">曝光</span><span class="cell">人均游玩</span></div>'+
+ panel.innerHTML='<div class="listitem labelrow"><span>'+tr('游戏')+'</span><span>'+tr('上线平台')+'</span><span class="cell">'+tr('玩家')+'</span><span class="cell">'+tr('曝光')+'</span><span class="cell">'+tr('人均游玩')+'</span></div>'+
   list.map((g,i)=>{
    const m=mFor(primary(g)),idx=portfolio.indexOf(g),expanded=opened===idx
-   return '<button class="listitem '+(expanded?'opened':'')+'" aria-expanded="'+expanded+'" data-act="expand:'+idx+'"><span class="itemtitle"><i>'+(i+1)+'</i>'+esc(g.main.title)+'</span><span class="sites">'+channelsOf(g)+'</span>'+
-   [['玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['人均游玩',duration(m.mean)]].map(([k,v])=>'<span class="cell"><small>'+k+'</small><b>'+v+'</b></span>').join('')+
+   return '<button class="listitem '+(expanded?'opened':'')+'" aria-expanded="'+expanded+'" data-act="expand:'+idx+'"><span class="itemtitle"><i>'+(i+1)+'</i>'+esc(sample(g.main.title))+'</span><span class="sites">'+channelsOf(g)+'</span>'+
+   [[tr('玩家'),fmt(m.players)],[tr('曝光'),fmt(m.impressions)],[tr('人均游玩'),duration(m.mean)]].map(([k,v])=>'<span class="cell"><small>'+k+'</small><b>'+v+'</b></span>').join('')+
    '<span class="arrow">'+(expanded?'−':'+')+'</span></button>'+(expanded?'<div class="more">'+g.rows.map(sheet).join('')+'</div>':'')
   }).join('')
 }
 function exportMaster(){
- const out=[['采集时间','数据截至','平台','作品 ID','游戏','统计窗口','玩家或使用人数','游玩或使用次数','曝光','上手曝光','上手率','人均秒','总游玩秒','点赞','评论','收藏','转发','次日留存','评分','评分人数','累计使用人数']]
+ const out=[[tr('采集时间'),tr('数据截至'),tr('平台'),tr('作品 ID'),tr('游戏'),tr('统计窗口'),tr('玩家或使用人数'),tr('游玩或使用次数'),tr('曝光'),tr('上手曝光'),tr('上手率'),tr('人均秒'),tr('总游玩秒'),tr('点赞'),tr('评论'),tr('收藏'),tr('转发'),tr('次日留存'),tr('评分'),tr('评分人数'),tr('累计使用人数')]]
  for(const g of filtered())for(const r of g.rows){
   const m=mFor(r),s=sources[r.p]
-  out.push([s.at,s.through,r.p,r.id,r.title,periods[day],m.players,m.uses,m.impressions,m.took,pct(rate(m)),m.mean,m.play,m.likes,m.comments,m.bookmarks,m.shares,pct(m.d1),m.stars,m.ratings,sourceBase(r.p)==='小红书小工具'?r.periods.all?.players:null])
+  out.push([s.at,day!=='all'&&s.detailThrough||s.through,platformLabel(r.p),r.id,sample(r.title),tr(periods[day]),m.players,m.uses,m.impressions,m.took,pct(rate(m)),m.mean,m.play,m.likes,m.comments,m.bookmarks,m.shares,pct(m.d1),m.stars,m.ratings,sourceBase(r.p)==='小红书小工具'?r.periods.all?.players:null])
  }
  const csv=out.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
- a.download=(demo?'示例-':'')+'游戏分平台明细-'+D.updated.slice(0,10)+'.csv'
+ a.download=(demo?tr('示例-'):'')+tr('游戏分平台明细-')+D.updated.slice(0,10)+'.csv'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function summaryCard(p){
  const rows=games.filter(r=>r.p===p),m=sources[p]?.periods?.[day]||{},r=rows[0],q=r?mFor(r):{}
- let label=rows.length+' 款',desc='查看逐款数据'
- if(!sources[p]?.at){label='待接入';desc='查看平台接入方式'}
- else if(sourceBase(p)===TAP){label=fmt(m.players)+' 位玩家';desc=fmt(m.impressions)+' 次曝光 · '+duration(m.play)+' 游玩'}
- else if(sourceBase(p)==='网易神游'&&rows.length===1){label=fmt(q.uses)+' 次游玩';desc='人均 '+duration(q.mean)+' · '+r.title}
- else if(sourceBase(p)==='小红书小工具'&&rows.length===1){label=r.periods.all?.players==null?'待平台提供':fmt(r.periods.all.players)+' 人使用';desc=r.title+' · 列表累计'}
- return '<button class="tile" data-act="platform:'+gameNames.indexOf(p)+'"><div class="line"><strong>'+esc(p)+' ↗</strong><small>'+rows.length+' 款上线</small></div><div class="val"><b>'+esc(label)+'</b><small>'+esc(desc)+'</small></div></button>'
+ let label=rows.length+tr(' 款'),desc=tr('查看逐款数据')
+ if(!sources[p]?.at){label=tr('待接入');desc=tr('查看平台接入方式')}
+ else if(sourceBase(p)===TAP){label=fmt(m.players)+tr(' 位玩家');desc=fmt(m.impressions)+tr(' 次曝光 · ')+duration(m.play)+tr(' 游玩')}
+ else if(sourceBase(p)==='网易神游'&&rows.length===1){label=fmt(q.uses)+tr(' 次游玩');desc=tr('人均 ')+duration(q.mean)+' · '+sample(r.title)}
+ else if(sourceBase(p)==='小红书小工具'&&rows.length===1){label=r.periods.all?.players==null?tr('待平台提供'):fmt(r.periods.all.players)+tr(' 人使用');desc=sample(r.title)+tr(' · 列表累计')}
+ return '<button class="tile" data-act="platform:'+gameNames.indexOf(p)+'"><div class="line"><strong>'+esc(platformLabel(p))+' ↗</strong><small>'+rows.length+tr(' 款上线')+'</small></div><div class="val"><b>'+esc(label)+'</b><small>'+esc(desc)+'</small></div></button>'
 }
 function overview(){
+ const platformCount=new Set(games.map(r=>sourceBase(r.p))).size
  const multi=portfolio.filter(g=>coverage(g)>1)
  const top=multi.sort((a,b)=>b.rows.length-a.rows.length||(mFor(b.main).players||0)-(mFor(a.main).players||0))[0]
- const spotlight=top?'<button class="spotlight" data-act="spot:'+portfolio.indexOf(top)+'">'+(top.main.art?'<img class="thumb" alt="" src="'+esc(top.main.art)+'">':'')+'<span><strong>'+esc(top.main.title)+' · '+coverage(top)+' 个平台已上线</strong><small>查看各平台表现和下一步建议</small></span><span class="arrow">›</span></button>':''
+ const spotlight=top?'<button class="spotlight" data-act="spot:'+portfolio.indexOf(top)+'">'+(top.main.art?'<img class="thumb" alt="" src="'+esc(top.main.art)+'">':'')+'<span><strong>'+esc(sample(top.main.title))+' · '+coverage(top)+tr(' 个平台已上线')+'</strong><small>'+tr('查看各平台表现和下一步建议')+'</small></span><span class="arrow">›</span></button>':''
  const options=(values,selected)=>Object.entries(values).map(([k,v])=>'<option value="'+esc(k)+'" '+(selected===k?'selected':'')+'>'+esc(v)+'</option>').join('')
- const platforms=Object.fromEntries(gameNames.filter(p=>sources[p]?.at).map(p=>[p,p]))
- return '<div class="summary"><div class="bar"><h1>游戏总览</h1>'+periodPicker()+'</div>'+
-  '<div class="hgroup"><strong class="headnum">'+portfolio.length+'</strong><b>款已上线</b><span class="muted">'+new Set(games.map(r=>sourceBase(r.p))).size+' 个平台 · '+games.length+' 条上线记录</span></div>'+
-  '<p class="explain">'+(portfolio.length?multi.length+' 款跨平台发布，'+(portfolio.length-multi.length)+' 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。':'已上线的游戏会在这里展示，点「发布平台」查看各账号的同步情况。')+'</p></div>'+
+ const platforms=Object.fromEntries(gameNames.filter(p=>sources[p]?.at).map(p=>[p,platformLabel(p)]))
+ return '<div class="summary"><div class="bar"><h1>'+tr('游戏总览')+'</h1>'+periodPicker()+'</div>'+
+  '<div class="hgroup"><strong class="headnum">'+portfolio.length+'</strong><b>'+(lang==='en'&&portfolio.length===1?'game live':tr('款已上线'))+'</b><span class="muted">'+platformCount+(lang==='en'&&platformCount===1?' platform · ':tr(' 个平台 · '))+games.length+(lang==='en'&&games.length===1?' release':tr(' 条上线记录'))+'</span></div>'+
+  '<p class="explain">'+(portfolio.length?multi.length+tr(' 款跨平台发布，')+(portfolio.length-multi.length)+tr(' 款在单个平台上线。作品按游戏去重，玩家按平台分别统计。'):tr('已上线的游戏会在这里展示，点「发布平台」查看各账号的同步情况。'))+'</p></div>'+
   '<div class="over">'+gameNames.filter(p=>sources[p]?.at).map(summaryCard).join('')+'</div>'+spotlight+
-  '<section class="panel" id="master"><div class="bar"><h2>全部游戏 <small id="qty"></small></h2><div class="tools">'+
-  action('卡片','mode:cards',cardMode?'on':'')+action('列表','mode:list',cardMode?'':'on')+
-  '<input id="search" aria-label="搜索游戏名" placeholder="搜索游戏名" value="'+esc(query)+'">'+
-  '<select id="platform" aria-label="按平台筛选">'+options({'':'全部作品',multi:'多平台上线',single:'单平台上线',...platforms},platform)+'</select>'+
-  '<select id="sort" aria-label="排序">'+options({coverage:'平台数优先',players:'玩家数',impressions:'曝光数',rate:'上手率',play:'总游玩时长',mean:'人均时长',likes:'点赞',comments:'评论',shares:'转发'},sort)+'</select>'+
-  '<button id="dlall" class="pillbtn" data-act="export">导出分平台明细</button>'+'</div></div>'+
-  '<p class="footnote">'+(cardMode?'点卡片翻面看玩法、渠道数据和建议。':'点游戏名展开各平台数据。')+' '+(platforms[platform]?esc(platform)+' 数据。':'多平台游戏优先展示 TapTap Play 数据。')+'</p><div id="matrix"></div></section>'
+  '<section class="panel" id="master"><div class="bar"><h2>'+tr('全部游戏 ')+'<small id="qty"></small></h2><div class="tools">'+
+  action(tr('卡片'),'mode:cards',cardMode?'on':'')+action(tr('列表'),'mode:list',cardMode?'':'on')+
+  '<input id="search" aria-label="'+tr('搜索游戏名')+'" placeholder="'+tr('搜索游戏名')+'" value="'+esc(query)+'">'+
+  '<select id="platform" aria-label="'+tr('按平台筛选')+'">'+options({'':tr('全部作品'),multi:tr('多平台上线'),single:tr('单平台上线'),...platforms},platform)+'</select>'+
+  '<select id="sort" aria-label="'+tr('排序')+'">'+options({coverage:tr('平台数优先'),players:tr('玩家数'),impressions:tr('曝光数'),rate:tr('上手率'),play:tr('总游玩时长'),mean:tr('人均时长'),likes:tr('点赞'),comments:tr('评论'),shares:tr('转发')},sort)+'</select>'+
+  '<button id="dlall" class="pillbtn" data-act="export">'+tr('导出分平台明细')+'</button>'+'</div></div>'+
+  '<p class="footnote">'+(cardMode?tr('点卡片翻面看玩法、渠道数据和建议。'):tr('点游戏名展开各平台数据。'))+' '+(platforms[platform]?esc(platformLabel(platform))+tr(' 数据。'):tr('多平台游戏优先展示 TapTap Play 数据。'))+'</p><div id="matrix"></div></section>'
 }
 function reviews(){
  const list=games.filter(r=>(r.feedbackVerified===true&&r.feedback)||r.periods[7]?.comments||r.periods[7]?.ratings!=null)
- return '<section class="panel"><h2>玩家评价 · 近 7 天</h2><p class="sub">表格为近 7 天数据，下方摘要按实际评论日期展示。评分人数为 0 时，平均分和好评率留空。</p>'+table(['游戏','评论','评分人数','均分','五星占比','点赞','收藏','转发'],list.map(r=>{const m=r.periods[7]||{};return [action(esc(r.title)+'<br><small>'+esc(r.p)+'</small>','detail:'+items.indexOf(r)),fmt(m.comments),fmt(m.ratings),fmt(m.stars),pct(m.positive),fmt(m.likes),fmt(m.bookmarks),fmt(m.shares)]}))+games.filter(r=>r.feedbackVerified===true&&r.feedback).map(r=>'<details open><summary>'+esc(r.title)+' · '+esc(r.p)+'</summary><p>'+esc(r.feedback)+'</p><small>'+esc(r.feedbackSource)+' · '+esc(r.feedbackAt)+'</small></details>').join('')+'</section>'
+ return '<section class="panel"><h2>'+tr('玩家评价 · 近 7 天')+'</h2><p class="sub">'+tr('表格为近 7 天数据，下方摘要按实际评论日期展示。评分人数为 0 时，平均分和好评率留空。')+'</p>'+table([tr('游戏'),tr('评论'),tr('评分人数'),tr('均分'),tr('五星占比'),tr('点赞'),tr('收藏'),tr('转发')],list.map(r=>{const m=r.periods[7]||{};return [action(esc(sample(r.title))+'<br><small>'+esc(platformLabel(r.p))+'</small>','detail:'+items.indexOf(r)),fmt(m.comments),fmt(m.ratings),fmt(m.stars),pct(m.positive),fmt(m.likes),fmt(m.bookmarks),fmt(m.shares)]}))+games.filter(r=>r.feedbackVerified===true&&r.feedback).map(r=>'<details open><summary>'+esc(sample(r.title))+' · '+esc(platformLabel(r.p))+'</summary><p>'+esc(sample(r.feedback))+'</p><small>'+esc(sample(r.feedbackSource))+' · '+esc(r.feedbackAt)+'</small></details>').join('')+'</section>'
 }
 function social(){
  const list=socialKeys.filter(p=>sources[p]?.at)
  const plans=D.plans.filter(p=>p.when>=D.updated.slice(0,10)).sort((a,b)=>a.when.localeCompare(b.when))
- return '<section class="panel"><h2>账号表现</h2><p class="sub">按各平台实际统计周期展示。帖子的发后 24 小时数据单独记录。</p>'+table(['账号','统计范围','曝光','观看 / 播放','点赞','评论','收藏','分享 / 转发','粉丝','净增'],list.map(p=>{const s=sources[p],m=s.periods[7]||s.periods[30]||s.periods.all||{};return [esc(displayPlatform(p))+'<br><small>'+esc(s.account)+'</small>',esc(s.note)+'<br><small>'+date(s)+'</small>',...['impressions','views','likes','comments','bookmarks','shares','followers','gained'].map(k=>fmt(m[k]))]}))+list.map(p=>{const m=sources[p].periods[7]||{};return m.cover!=null||m.visits!=null?'<p>'+esc(p)+'　主页访问 '+fmt(m.visits)+'　封面点击率 '+pct(m.cover)+'　完播率 '+pct(m.completion)+'</p>':''}).join('')+'</section><h2>下一次发帖 · 10 分钟</h2><div class="deck">'+plans.slice(0,3).map((p,i)=>'<article class="task"><small>'+esc(p.when.replace('T',' '))+' · '+esc(p.platform)+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.action)+'</p><div class="row">'+action('查看配文','post:'+D.plans.indexOf(p))+action('交给助手','draft:'+D.plans.indexOf(p),'cta')+'</div></article>').join('')+'</div><section class="panel"><h2>发后复盘</h2><p>发布时记录帖子链接和粉丝基数。24 小时后复查互动及试玩点击，优先跟进能带来试玩或具体玩法反馈的选题。</p>'+table(['帖子','窗口','曝光','观看','点赞','评论','收藏','转发','试玩点击','净增粉丝'],items.filter(r=>isSocialKey(r.p)).map(r=>{const m=r.periods['24h']||r.periods.all||{};return [action(esc(r.title)+'<br><small>'+esc(r.p)+'</small>','detail:'+items.indexOf(r)),r.periods['24h']?'发后 24 小时':'截至采集',...['impressions','views','likes','comments','bookmarks','shares','clicks','gained'].map(k=>fmt(m[k]))]}))+action('记录帖子','record')+'</section>'
+ return '<section class="panel"><h2>'+tr('账号表现')+'</h2><p class="sub">'+tr('按各平台实际统计周期展示。帖子的发后 24 小时数据单独记录。')+'</p>'+table([tr('账号'),tr('统计范围'),tr('曝光'),tr('观看 / 播放'),tr('点赞'),tr('评论'),tr('收藏'),tr('分享 / 转发'),tr('粉丝'),tr('净增')],list.map(p=>{const s=sources[p],m=s.periods[7]||s.periods[30]||s.periods.all||{};return [esc(displayPlatform(p))+'<br><small>'+esc(sample(s.account))+'</small>',esc(statusText(s.note))+'<br><small>'+date(s)+'</small>',...['impressions','views','likes','comments','bookmarks','shares','followers','gained'].map(k=>fmt(m[k]))]}))+list.map(p=>{const m=sources[p].periods[7]||sources[p].periods[30]||{};return m.cover!=null||m.visits!=null?'<p>'+esc(platformLabel(p))+tr('　主页访问 ')+fmt(m.visits)+tr('　封面点击率 ')+pct(m.cover)+tr('　完播率 ')+pct(m.completion)+'</p>':''}).join('')+'</section><h2>'+tr('下一次发帖 · 10 分钟')+'</h2><div class="deck">'+plans.slice(0,3).map((p,i)=>'<article class="task"><small>'+esc(p.when.replace('T',' '))+' · '+esc(platformLabel(p.platform))+'</small><h3>'+esc(sample(p.title))+'</h3><p>'+esc(sample(p.action))+'</p><div class="row">'+action(tr('查看配文'),'post:'+D.plans.indexOf(p))+action(tr('交给助手'),'draft:'+D.plans.indexOf(p),'cta')+'</div></article>').join('')+'</div><section class="panel"><h2>'+tr('发后复盘')+'</h2><p>'+tr('发布时记录帖子链接和粉丝基数。24 小时后复查互动及试玩点击，优先跟进能带来试玩或具体玩法反馈的选题。')+'</p>'+table([tr('帖子'),tr('窗口'),tr('曝光'),tr('观看'),tr('点赞'),tr('评论'),tr('收藏'),tr('转发'),tr('试玩点击'),tr('净增粉丝')],items.filter(r=>isSocialKey(r.p)).map(r=>{const m=r.periods['24h']||r.periods.all||{};return [action(esc(sample(r.title))+'<br><small>'+esc(platformLabel(r.p))+'</small>','detail:'+items.indexOf(r)),r.periods['24h']?tr('发后 24 小时'):tr('截至采集'),...['impressions','views','likes','comments','bookmarks','shares','clicks','gained'].map(k=>fmt(m[k]))]}))+action(tr('记录帖子'),'record')+'</section>'
 }
 function channels(){
  const connected=Object.keys(live).filter(k=>live[k].at&&!live[k].error)
@@ -479,35 +973,96 @@ function channels(){
   const keys=Object.keys(live).filter(k=>sourceBase(k)===platformName)
   const status=keys.map(k=>{
    const s=live[k]
-   return '<p class="channel-count">'+esc(s.account||'身份待核实')+' · '+(s.at?(isSocialKey(k)?'账号数据':(s.rows||[]).length+' 款游戏')+' · 截至 '+date(s):'尚未同步')+(s.error?'<br>上次未成功 · '+esc(s.error):'')+'</p>'
+   return '<p class="channel-count">'+esc(s.account||tr('身份待核实'))+' · '+(s.at?(isSocialKey(k)?tr('账号数据'):(s.rows||[]).length+tr(' 款游戏'))+tr(' · 截至 ')+date(s):tr('尚未同步'))+(s.error?'<br>'+tr('上次未成功 · ')+esc(statusText(s.error)):'')+'</p>'
   }).join('')
-  return '<article class="channel-card"><div class="line"><h3>'+esc(platformName)+'</h3><span class="channel-status">'+(keys.some(k=>live[k].error)?'待复核':keys.length?'已同步':url?'待连接':'需提供入口')+'</span></div><p class="channel-count">'+esc(note)+'</p>'+status+'<div class="tools">'+action(keys.length?'再次同步':url?(i===0?'连接平台':'助手协助接入'):'查看接入方式','connect:'+i,'cta')+(i!==0&&url?ref(url,'打开官网'):'')+'</div></article>'
+  return '<article class="channel-card"><div class="line"><h3>'+esc(platformLabel(platformName))+'</h3><span class="channel-status">'+(keys.some(k=>live[k].error)?tr('待复核'):keys.length?tr('已同步'):url?tr('待连接'):tr('需提供入口'))+'</span></div><p class="channel-count">'+esc(tr(note))+'</p>'+status+'<div class="tools">'+action(keys.length?tr('再次同步'):url?(i===0?tr('连接平台'):i===1||platformName==='小红书'?tr('从浏览器同步'):tr('助手协助接入')):tr('查看接入方式'),'connect:'+i,'cta')+(i!==0&&url?ref(url,tr('打开官网')):'')+'</div></article>'
  }
- return '<div class="bar"><h1>发布平台</h1><span>已同步 '+count+' 个游戏发布平台 · '+connected.filter(isSocialKey).length+' 个内容账号</span></div><p class="sub">这里仅显示你的连接状态。TapTap Play 确认工具授权后会自动导入，其他渠道由助手协助读取。无法读取后台时可提供官方导出文件。</p><h2>游戏发布渠道</h2><div class="channel-grid">'+catalog.slice(0,14).map(card).join('')+'</div><h2>内容账号</h2><div class="channel-grid">'+catalog.slice(14).map((c,i)=>card(c,i+14)).join('')+'</div>'
+ return '<div class="bar"><h1>'+tr('发布平台')+'</h1><span>'+tr('已同步 ')+count+tr(' 个游戏发布平台 · ')+connected.filter(isSocialKey).length+tr(' 个内容账号')+'</span></div><p class="sub">'+tr('这里仅显示你的连接状态。TapTap Play 确认工具授权后会自动导入，小红书可通过浏览器扩展导入，其他渠道由助手协助读取。无法读取后台时可提供官方导出文件。')+'</p><h2>'+tr('游戏发布渠道')+'</h2><div class="channel-grid">'+catalog.slice(0,14).map(card).join('')+'</div><h2>'+tr('内容账号')+'</h2><div class="channel-grid">'+catalog.slice(14).map((c,i)=>card(c,i+14)).join('')+'</div>'
 }
+let pendingXhs=null
+function xhsDialog(i){
+ const name=catalog[i][0], mode=i===1?'tools':'social'
+ pendingXhs=null
+ const help='<details><summary>'+tr('第一次使用 · 安装一次浏览器扩展')+'</summary><p>'+tr('用已登录小红书的 Chrome 打开 chrome://extensions，或在 Edge 打开 edge://extensions。开启开发者模式，点「加载已解压的扩展程序」，选择安装包里的 ')+'<b>xhs-browser</b>'+tr(' 文件夹。请保留该文件夹。')+'</p><p>'+tr('扩展只在你点击后读取本次打开的创作中心页面。无需提供密码、验证码或 Cookie。')+'</p></details>'
+ const work='<details><summary>'+tr('我想用 WorkBuddy 同步')+'</summary><p>'+tr('在 WorkBuddy「设置 → 智能体 → 浏览器操控」里连接已登录的 Chrome 或 Edge，点击工具栏的 WorkBuddy 扩展确认已连接。在原任务中说「用已登录的独立浏览器同步')+esc(platformLabel(name))+tr('，不要打开侧栏」。')+'</p>'+
+ (real.bridge&&!real.liveMode&&!real.imported&&location.hash!=='#tap'?action(tr('通知当前助手'),'notify:'+i):'')+'<p id="result"></p></details>'
+ const title=mode==='social'?tr('读取创作首页的笔记概览，不含逐篇笔记。'):tr('读取已发布小工具和列表累计使用人数，不含详细日统计。')
+ const direct=real.bridge?'<p>'+tr('保持这个弹窗打开。在当前浏览器的扩展菜单里点击 ')+'<b>'+tr('Game Ops · 小红书同步')+'</b>'+tr('。会用同一浏览器打开创作中心，已登录可直接读取。')+'</p><section class="panel" id="xhs-link" data-mode="'+mode+'" aria-live="polite">'+tr('等你点击浏览器扩展。读取结果会先在这里预览。')+'</section>':'<p>'+tr('这是离线页面。请解压安装包，双击 ')+'<b>GameOps.command</b>'+tr('（Mac）或 ')+'<b>GameOps.cmd</b>'+tr('（Windows），在已登录小红书的浏览器打开新看板，再选这个入口。')+'</p>'
+ modal(tr('连接 ')+tr(name),'<p class="sub">'+title+'</p>'+direct+help+work)
+ const box=$('xhs-link')
+ if(!box)return
+ box.dataset.request=crypto.randomUUID()
+ box.addEventListener('game-ops-read',e=>{
+  if(!box.isConnected||!$('modal').open)return
+  const {data,message,error}=JSON.parse(e.detail)
+  pendingXhs=null
+  if(!data){box.textContent=statusText(error||message);return}
+  const matches=Object.entries(live).filter(([k,s])=>sourceBase(k)===name&&s.account===data.account)
+  const details=mode==='tools'?data.rows.map(r=>'<p>'+esc(sample(r.title))+tr(' · 累计使用 ')+missing(r.players)+'</p>').join(''):'<p>'+esc(data.from)+tr(' 至 ')+esc(data.to)+tr(' · 曝光 ')+fmt(data.values.impressions)+tr(' · 观看 ')+fmt(data.values.views)+'</p>'+(data.rounded?.length?'<small>'+tr('平台约数 · ')+esc(data.rounded.map(tr).join(lang==='en'?', ':'、'))+'</small>':'')
+  pendingXhs={...data,mode}
+  box.innerHTML='<b>'+tr('小红书账号 ')+esc(data.account)+'</b>'+details+'<p class="sub">'+(matches.length?tr('更新此账号，其他账号不变。'):tr('将单独添加此账号，请确认是你的账号。'))+'</p>'+action(tr('确认导入'),'saveXhs','cta')
+ })
+}
+async function saveXhs(button){
+ if(!pendingXhs||button.disabled)return
+ button.disabled=true
+ try{
+  const result=await localCall('/xhs',pendingXhs)
+  if(!result.ok)throw new Error(result.message)
+  pendingXhs=null
+  location.replace(localPath+(result.mode==='tools'?'#tools':'#social'))
+  location.reload()
+ }catch(e){
+  button.disabled=false
+  const note=document.createElement('p')
+  note.textContent=e.status||e instanceof TypeError||e.name==='AbortError'?offlineText(e.status):statusText(e.message)
+  button.after(note)
+ }
+}
+async function watchBoard(){
+ if(!real.bridge||!real.revision)return
+ let failures=0
+ async function check(){
+  try{
+   const r=await localCall('/revision')
+   failures=0
+   if(r.revision!==real.revision){
+    if($('modal').open&&!$('xhs-link'))return
+    if(pendingXhs){$('stamp').textContent=tr('本机有新数据，关闭预览后更新');return}
+    location.reload()
+    return
+   }
+  }catch{
+   if(++failures>=3)$('stamp').textContent=tr('连接已断开 · 请重新启动 GameOps')
+  }finally{setTimeout(check,3000)}
+ }
+ setTimeout(check,3000)
+}
+
 let checkTimer, generation=0
 function connect(i){
  clearTimeout(checkTimer)
  const id=++generation
  const [name,url,note]=catalog[i]
  if(i===0){
-  const launch='<p>请运行安装目录里的 <b>TapTap.command</b>（Mac）或 <b>TapTap.cmd</b>（Windows），在新打开的页面继续。也可以让助手「同步 TapTap Play」。</p>'
-  modal('导入 TapTap Play','<p>导入本账号的已上线游戏，以及今天、近 7 天和近 30 天的统计。不会发布、修改或回复。</p>'+
-   (real.bridge?'<p class="sub">首次使用将从 TapTap 官网下载并运行官方创作工具，需要 Node.js 18+。官方工具默认申请游戏发布权限，请核对后决定是否允许。授权保存在本机个人档案中。</p><div id="tap-status" aria-live="polite">正在检查连接…</div>':launch))
+  const launch='<p>'+tr('请运行安装目录里的 ')+'<b>TapTap.command</b>'+tr('（Mac）或 ')+'<b>TapTap.cmd</b>'+tr('（Windows），在新打开的页面继续。也可以让助手「同步 TapTap Play」。')+'</p>'
+  modal(tr('导入 TapTap Play'),'<p>'+tr('导入本账号的已上线游戏，以及今天、近 7 天和近 30 天的统计。不会发布、修改或回复。')+'</p>'+
+   (real.bridge?'<p class="sub">'+tr('首次使用将从 TapTap 官网下载并运行官方创作工具，需要 Node.js 18+。官方工具默认申请游戏发布权限，请核对后决定是否允许。授权保存在本机个人档案中。')+'</p><div id="tap-status" aria-live="polite">'+tr('正在检查连接…')+'</div>':launch))
   if(real.bridge)tapRequest(id)
   return
  }
- const relay=real.bridge&&!real.imported&&location.hash!=='#tap'
- const help=url?'推荐先交给助手打开后台，登录后由助手核对作品。若自行打开，请确保助手能访问同一个浏览器窗口。':'尚未核实独立入口。先核对网易神游是否已有这批作品，避免重复统计。也可以提供官方导出。'
- modal('连接 '+name,'<p>'+help+'</p><p>核对范围 · '+esc(note)+'</p><div class="bar">'+
-  (relay?action('请助手带我接入','notify:'+i,'cta'):'')+(url?ref(url,'自行打开官方页面'):'')+'</div>'+
-  '<p id="result" role="status">'+(relay?'只会将平台名称交给当前助手，读取成功后才会显示已同步。':'在助手对话里说「同步'+esc(name)+'」即可。')+'</p>')
+ if(i===1||name==='小红书')return xhsDialog(i)
+ const relay=real.bridge&&!real.liveMode&&!real.imported&&location.hash!=='#tap'
+ const help=url?tr('推荐先交给助手打开后台，登录后由助手核对作品。若自行打开，请确保助手能访问同一个浏览器窗口。'):tr('尚未核实独立入口。先核对网易神游是否已有这批作品，避免重复统计。也可以提供官方导出。')
+ modal(tr('连接 ')+tr(name),'<p>'+help+'</p><p>'+tr('核对范围 · ')+esc(tr(note))+'</p><div class="bar">'+
+  (relay?action(tr('请助手带我接入'),'notify:'+i,'cta'):'')+(url?ref(url,tr('自行打开官方页面')):'')+'</div>'+
+  '<p id="result" role="status">'+(relay?tr('只会将平台名称交给当前助手，读取成功后才会显示已同步。'):tr('在助手对话里说「同步')+esc(platformLabel(name))+tr('」即可。'))+'</p>')
 }
 function offlineText(status){
- return status===403?'浏览器拒绝了本机请求。请用系统浏览器打开本次连接页。':
- status===409?'正在处理另一个平台，请先完成导入。':
- status===404?'当前连接地址无效，请打开最新的连接页。':
- status?'本机服务返回错误 '+status+'。请重试。':'暂时连不上本机程序。请确认启动窗口仍在运行。'
+ return status===403?tr('浏览器拒绝了本机请求。请用系统浏览器打开本次连接页。'):
+ status===409?tr('正在处理另一个平台，请先完成导入。'):
+ status===404?tr('当前连接地址无效，请打开最新的连接页。'):
+ status?tr('本机服务返回错误 ')+status+tr('。请重试。'):tr('暂时连不上本机程序。请确认启动窗口仍在运行。')
 }
 const localPath=real.imported?location.pathname.slice(0,-6):location.pathname
 async function localCall(suffix,body){
@@ -523,21 +1078,21 @@ async function localCall(suffix,body){
 async function tapRequest(id,body,waiting=!!body){
  const el=$('tap-status')
  if(!el||id!==generation||!$('modal').open)return
- if(body){el.dataset.phase='';el.textContent='正在连接 TapTap Play…'}
- const buttons='<div class="bar">'+action('重试连接','tapCheck')+'</div>'
+ if(body){el.dataset.phase='';el.textContent=tr('正在连接 TapTap Play…')}
+ const buttons='<div class="bar">'+action(tr('重试连接'),'tapCheck')+'</div>'
  try{
   const r=await localCall(body?'':'/status',body)
   if(id!==generation||!el.isConnected||!$('modal').open)return
   if(r.phase==='idle'||(r.phase==='done'&&real.imported&&!waiting)){
-   el.innerHTML='<div class="bar">'+action('连接并导入','tapStart','cta')+'</div><small>请保持本机启动窗口开启。只登录官网还需要确认工具授权。</small>'
+   el.innerHTML='<div class="bar">'+action(tr('连接并导入'),'tapStart','cta')+'</div><small>'+tr('请保持本机启动窗口开启。只登录官网还需要确认工具授权。')+'</small>'
   }else if(r.phase==='error'){
-   el.innerHTML='<p>'+esc(r.message)+'</p><div class="bar">'+action('继续导入','tapStart','cta')+action('重新授权','tapRenew')+'</div>'
+   el.innerHTML='<p>'+esc(statusText(r.message))+'</p><div class="bar">'+action(tr('继续导入'),'tapStart','cta')+action(tr('重新授权'),'tapRenew')+'</div>'
   }else if(r.phase==='done'){
-   el.innerHTML='<p>'+esc(r.message)+'</p>'
+   el.innerHTML='<p>'+esc(statusText(r.message))+'</p>'
    location.replace(localPath+'/board')
   }else{
    if(el.dataset.phase!==r.phase||el.dataset.message!==r.message){
-    el.innerHTML='<p>'+esc(r.message)+'</p>'+(r.phase==='approval'?'<div class="bar">'+ref(r.url,'前往 TapTap Play 确认授权')+'</div><small>请核对官方页面的账号与权限。没有收到确认前，不会显示已同步。</small>':'')
+    el.innerHTML='<p>'+esc(statusText(r.message))+'</p>'+(r.phase==='approval'?'<div class="bar">'+ref(r.url,tr('前往 TapTap Play 确认授权'))+'</div><small>'+tr('请核对官方页面的账号与权限。没有收到确认前，不会显示已同步。')+'</small>':'')
     el.dataset.phase=r.phase;el.dataset.message=r.message
    }
    checkTimer=setTimeout(()=>tapRequest(id,null,true),1500)
@@ -545,29 +1100,29 @@ async function tapRequest(id,body,waiting=!!body){
  }catch(e){
   if(id!==generation)return
   el.dataset.phase=''
-  el.innerHTML='<p>'+esc(offlineText(e.status))+'</p>'+buttons+'<p class="sub">如果启动窗口已关闭，双击 TapTap.command（Mac）或 TapTap.cmd（Windows）重新打开。已在官方页面确认过的授权会优先复用。</p>'
+  el.innerHTML='<p>'+esc(offlineText(e.status))+'</p>'+buttons+'<p class="sub">'+tr('如果启动窗口已关闭，双击 TapTap.command（Mac）或 TapTap.cmd（Windows）重新打开。已在官方页面确认过的授权会优先复用。')+'</p>'
  }
 }
 async function notifyAgent(i){
  const el=$('result')
- el.textContent='正在发送…'
+ el.textContent=tr('正在发送…')
  try{
   await localCall('',{index:Number(i)})
-  el.textContent='已提交「'+catalog[i][0]+'」。请回到助手继续接入，当前尚未同步数据。'
+  el.textContent=tr('已提交「')+tr(catalog[i][0])+tr('」。请回到助手继续接入，当前尚未同步数据。')
   const done=$('modal').querySelector('[data-act^="notify:"]');if(done)done.disabled=true
- }catch(e){el.textContent=offlineText(e.status)+' 也可直接对助手说「同步'+catalog[i][0]+'」。'}
+ }catch(e){el.textContent=offlineText(e.status)+tr(' 也可直接对助手说「同步')+tr(catalog[i][0])+'」。'}
 }
-$('modal').addEventListener('close',()=>{generation++;clearTimeout(checkTimer)})
+$('modal').addEventListener('close',()=>{generation++;pendingXhs=null;clearTimeout(checkTimer)})
 function platformData(){
  const list=gameNames.filter(p=>sources[p]?.at)
  const p=list.includes(platform)?platform:list[0]
- if(!p)return '<div class="panel"><h2>平台数据</h2><p>请先连接自己的游戏账号。</p>'+action('发布平台','tab:5')+'</div>'
+ if(!p)return '<div class="panel"><h2>'+tr('平台数据')+'</h2><p>'+tr('请先连接自己的游戏账号。')+'</p>'+action(tr('发布平台'),'tab:5')+'</div>'
  const s=sources[p],m=s.periods[day]||{}
- const fields=sourceBase(p)===TAP?[['去重玩家',fmt(m.players)],['曝光',fmt(m.impressions)],['上手率',pct(rate(m))],['人均游玩',duration(m.mean)],['点赞',fmt(m.likes)],['评论',fmt(m.comments)],['收藏',fmt(m.bookmarks)],['分享人数',fmt(m.sharers)]]:[]
- return '<div class="pnav">'+list.map(x=>action(esc(x),'platform:'+gameNames.indexOf(x),x===p?'on':'')).join('')+'</div>'+
- '<div class="bar"><h1>'+esc(p)+'</h1>'+periodPicker()+'</div><p class="footnote">截至 '+date(s)+'</p>'+
- (fields.length?metrics(m,fields)+'<p class="explain">分享面板打开 '+fmt(m.shareOpens)+' 次 · 复制链接 '+fmt(m.shareCopies)+' 次 · 分享带来试玩 '+fmt(m.sharePlayed)+' 次</p>':'')+
- '<div class="grid">'+games.filter(r=>r.p===p).map(r=>'<div class="card"><h3>'+esc(r.title)+'</h3>'+sheet(r)+'</div>').join('')+'</div>'
+ const fields=sourceBase(p)===TAP?[[tr('去重玩家'),fmt(m.players)],[tr('曝光'),fmt(m.impressions)],[tr('上手率'),pct(rate(m))],[tr('人均游玩'),duration(m.mean)],[tr('点赞'),fmt(m.likes)],[tr('评论'),fmt(m.comments)],[tr('收藏'),fmt(m.bookmarks)],[tr('分享人数'),fmt(m.sharers)]]:[]
+ return '<div class="pnav">'+list.map(x=>action(esc(platformLabel(x)),'platform:'+gameNames.indexOf(x),x===p?'on':'')).join('')+'</div>'+
+ '<div class="bar"><h1>'+esc(platformLabel(p))+'</h1>'+periodPicker()+'</div><p class="footnote">'+tr('截至 ')+windowDate(s)+'</p>'+
+ (fields.length?metrics(m,fields)+'<p class="explain">'+tr('分享面板打开 ')+fmt(m.shareOpens)+tr(' 次 · 复制链接 ')+fmt(m.shareCopies)+tr(' 次 · 分享带来试玩 ')+fmt(m.sharePlayed)+tr(' 次')+'</p>':'')+
+ '<div class="grid">'+games.filter(r=>r.p===p).map(r=>'<div class="card"><h3>'+esc(sample(r.title))+'</h3>'+sheet(r)+'</div>').join('')+'</div>'
 }
 function trackingCard(r){
  const c=D.changes[key(r)]||{}
@@ -578,48 +1133,48 @@ function trackingCard(r){
  const ready=Boolean(hasDate&&sources[r.p]?.at&&sources[r.p].at.slice(0,10)>=due)
  const elapsed=hasDate?Math.floor((Date.parse(sources[r.p].at.slice(0,10))-Date.parse(c.date))/86400000):0
  const progress=Math.min(100,Math.max(0,Math.floor(elapsed*100/7)))
- const reviewLabel=ready?'复查窗口已到':hasDate?'上线后观察中':'尚未记录上线'
- const status=c.status||'待验证'
- const compare=r.comparison||'尚未记录可核实的同品类样本。'
+ const reviewLabel=ready?tr('复查窗口已到'):hasDate?tr('上线后观察中'):tr('尚未记录上线')
+ const status=c.status||tr('待验证')
+ const compare=r.comparison||tr('尚未记录可核实的同品类样本。')
  return '<article class="game-card track-card" data-id="'+items.indexOf(r)+'"><div class="turn">'+
-  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(r.title)+'，翻面查看改动成本和复查进度" aria-expanded="false">'+
-  '<div class="info"><div class="track-top"><span class="track-kicker">优化跟踪</span><span class="tag">'+esc(status)+'</span></div>'+
-  '<h3>'+esc(r.title)+'</h3><div class="sites">'+chip(r.p)+'</div>'+
-  '<p class="track-copy">'+esc(r.action||'先同步数据，再确定一个可复验的改动。')+'</p>'+
-  '<div class="track-foot"><span>成本 <strong>'+esc(r.cost||'待评估')+'</strong></span><span>'+esc(reviewLabel)+'</span></div>'+
-  '<span class="flip-label">翻面看成本与复查 ↻</span></div></div>'+
-  '<div class="side back" inert><div class="line"><div><small>优化跟踪</small><h3>'+esc(r.title)+'</h3></div><button class="return">翻回 ↻</button></div>'+
-  '<div class="track-summary"><div><small>改动成本</small><b>'+esc(r.cost||'待评估')+'</b></div><div><small>当前状态</small><b>'+esc(status)+'</b></div><div><small>复查进度</small><b>'+esc(reviewLabel)+'</b></div></div>'+
-  '<div class="progress"><div class="line"><span>完整 7 天复查</span><strong>'+progress+'%</strong></div><div class="progressbar"><i style="width:'+progress+'%"></i></div><small>'+ (hasDate?'上线 '+esc(c.date)+' · 计划复查 '+esc(due):'记录上线后自动开始计时') +'</small></div>'+
-  '<div class="track-sheet"><b>改动假设</b><p>'+esc(r.action||'暂无改动描述')+'</p></div>'+
-  '<div class="track-sheet"><b>验收条件</b><p>'+esc(r.target||'对比上线前后完整 7 天，确认主指标改善且保护指标稳定。')+'</p></div>'+
-  '<div class="track-sheet"><b>同品类观察</b><p>'+esc(compare)+'</p></div>'+
-  '<div class="tools track-back-tools">'+action('查看完整数据','detail:'+items.indexOf(r))+action('交给助手','send:'+items.indexOf(r),'cta')+'</div></div></div></article>'
+  '<div class="side front" role="button" tabindex="0" aria-label="'+esc(sample(r.title))+tr('，翻面查看改动成本和复查进度')+'" aria-expanded="false">'+
+  '<div class="info"><div class="track-top"><span class="track-kicker">'+tr('优化跟踪')+'</span><span class="tag">'+esc(tr(status))+'</span></div>'+
+  '<h3>'+esc(sample(r.title))+'</h3><div class="sites">'+chip(r.p)+'</div>'+
+  '<p class="track-copy">'+esc(tr(r.action)||tr('先同步数据，再确定一个可复验的改动。'))+'</p>'+
+  '<div class="track-foot"><span>'+tr('成本 ')+'<strong>'+esc(tr(r.cost)||tr('待评估'))+'</strong></span><span>'+esc(reviewLabel)+'</span></div>'+
+  '<span class="flip-label">'+tr('翻面看成本与复查 ↻')+'</span></div></div>'+
+  '<div class="side back" inert><div class="line"><div><small>'+tr('优化跟踪')+'</small><h3>'+esc(sample(r.title))+'</h3></div><button class="return">'+tr('翻回 ↻')+'</button></div>'+
+  '<div class="track-summary"><div><small>'+tr('改动成本')+'</small><b>'+esc(tr(r.cost)||tr('待评估'))+'</b></div><div><small>'+tr('当前状态')+'</small><b>'+esc(tr(status))+'</b></div><div><small>'+tr('复查进度')+'</small><b>'+esc(reviewLabel)+'</b></div></div>'+
+  '<div class="progress"><div class="line"><span>'+tr('完整 7 天复查')+'</span><strong>'+progress+'%</strong></div><div class="progressbar"><i style="width:'+progress+'%"></i></div><small>'+ (hasDate?tr('上线 ')+esc(c.date)+tr(' · 计划复查 ')+esc(due):tr('记录上线后自动开始计时')) +'</small></div>'+
+  '<div class="track-sheet"><b>'+tr('改动假设')+'</b><p>'+esc(tr(r.action)||tr('暂无改动描述'))+'</p></div>'+
+  '<div class="track-sheet"><b>'+tr('验收条件')+'</b><p>'+esc(tr(r.target)||tr('对比上线前后完整 7 天，确认主指标改善且保护指标稳定。'))+'</p></div>'+
+  '<div class="track-sheet"><b>'+tr('同品类观察')+'</b><p>'+esc(compare)+'</p></div>'+
+  '<div class="tools track-back-tools">'+action(tr('查看完整数据'),'detail:'+items.indexOf(r))+action(tr('交给助手'),'send:'+items.indexOf(r),'cta')+'</div></div></div></article>'
 }
 function tracking(){
- return '<div class="bar"><div><h1>优化跟踪</h1><small>每次只改一个变量，记录成本、上线时间和完整 7 天复查</small></div><span class="muted">翻卡查看改动成本与复查进度</span></div>'+
- '<p class="explain">把同品类公开样本放进每张卡背面，和自己的平台数据放在同一条复查线上。</p>'+
- '<div class="deck" id="tracking-deck">'+(taskList.length?taskList.map(trackingCard).join(''):'<p class="empty">同步作品数据后查看建议。</p>')+'</div>'
+ return '<div class="bar"><div><h1>'+tr('优化跟踪')+'</h1><small>'+tr('每次只改一个变量，记录成本、上线时间和完整 7 天复查')+'</small></div><span class="muted">'+tr('翻卡查看改动成本与复查进度')+'</span></div>'+
+ '<p class="explain">'+tr('把同品类公开样本放进每张卡背面，和自己的平台数据放在同一条复查线上。')+'</p>'+
+ '<div class="deck" id="tracking-deck">'+(taskList.length?taskList.map(trackingCard).join(''):'<p class="empty">'+tr('同步作品数据后查看建议。')+'</p>')+'</div>'
 }
 function render(){
- $('sync').textContent=demo?'连接我的平台':'刷新数据'
- $('stamp').textContent=demo?'示例预览 · 未使用个人数据':'本机更新 '+D.updated.slice(5)+' · '+Object.values(sources).filter(s=>s.at).length+' 个渠道'
- $('nav').innerHTML=tabs.map((v,i)=>action(v,'tab:'+i,i===view?'on':'')).join('')
- $('health').innerHTML=demo?(view===5?'<span>账号接入 · 仅显示真实状态</span>': '<b>示例数据</b><span>点击卡片翻面，查看平台表现与优化进度。同步后打开个人看板即可查看真实数据。</span>'+action('选择平台 →','tab:5')):esc(gameNames.filter(p=>sources[p]?.at).map(p=>p+' · '+sources[p].through).join('　'))
- if(real.imported)$('health').innerHTML='<b>TapTap Play 已同步 · '+(live[TAP]?.rows?.length||0)+' 款已上线游戏</b> '+$('health').innerHTML
+ $('sync').textContent=demo?tr('连接我的平台'):real.liveMode?tr('选择同步平台'):tr('刷新数据')
+ $('stamp').textContent=demo?tr('示例预览 · 未使用个人数据'):tr('本机更新 ')+D.updated.slice(5)+' · '+Object.values(sources).filter(s=>s.at).length+tr(' 个渠道')
+ $('nav').innerHTML=tabs.map((v,i)=>action(tr(v),'tab:'+i,i===view?'on':'')).join('')
+ $('health').innerHTML=demo?(view===5?'<span>'+tr('账号接入 · 仅显示真实状态')+'</span>': '<b>'+tr('示例数据')+'</b><span>'+tr('点击卡片翻面，查看平台表现与优化进度。同步后打开个人看板即可查看真实数据。')+'</span>'+action(tr('选择平台 →'),'tab:5')):esc(gameNames.filter(p=>sources[p]?.at).map(p=>platformLabel(p)+' · '+sources[p].through).join('　'))
+ if(real.imported&&live[TAP]?.at)$('health').innerHTML='<b>'+tr('TapTap Play 已同步 · ')+(live[TAP]?.rows?.length||0)+tr(' 款已上线游戏')+'</b> '+$('health').innerHTML
  const errors=Object.entries(live).filter(([,s])=>s.error)
- if(errors.length)$('health').innerHTML+='<span>同步未完成 · '+errors.map(([p,s])=>esc(p)+' '+esc(s.error)).join('，')+'</span>'
+ if(errors.length)$('health').innerHTML+='<span>'+tr('同步未完成 · ')+errors.map(([p,s])=>esc(platformLabel(p))+' '+esc(statusText(s.error))).join('，')+'</span>'
  $('root').innerHTML=[overview,platformData,reviews,tracking,social,channels][view]()
- if(!demo&&!games.length&&view===0)$('master').insertAdjacentHTML('beforebegin','<p class="panel">'+(real.imported?'账号核实成功，当前没有已上线游戏。':'暂未同步已发布游戏。')+action('连接游戏渠道','tab:5')+' '+action('查看内容账号','tab:4')+'</p>')
- if(view===0){matrix();if(demo)$('dlall').textContent='导出示例明细'}
+ if(!demo&&!games.length&&view===0)$('master').insertAdjacentHTML('beforebegin','<p class="panel">'+(real.imported?tr('账号核实成功，当前没有已上线游戏。'):tr('暂未同步已发布游戏。'))+action(tr('连接游戏渠道'),'tab:5')+' '+action(tr('查看内容账号'),'tab:4')+'</p>')
+ if(view===0){matrix();if(demo)$('dlall').textContent=tr('导出示例明细')}
  if(view===3){const deck=$('tracking-deck');if(deck){deck.onclick=deck.onkeydown=flipCard}}
 }
 function modal(title,body){
- $('modal').innerHTML='<div class="bar"><h2>'+esc(title)+'</h2>'+action('关闭','close')+'</div>'+body
+ $('modal').innerHTML='<div class="bar"><h2>'+esc(title)+'</h2>'+action(tr('关闭'),'close')+'</div>'+body
  if(!$('modal').open)$('modal').showModal()
 }
 function send(message){
- modal('交给助手','<p>复制这段指令到当前助手的对话框。</p><textarea readonly id="msg">'+esc(message)+'</textarea><div class="row">'+action('复制给助手','copy','cta')+'<span id="notice" role="status"></span></div>')
+ modal(tr('交给助手'),'<p>'+tr('复制这段指令到当前助手的对话框。')+'</p><textarea readonly id="msg">'+esc(message)+'</textarea><div class="row">'+action(tr('复制给助手'),'copy','cta')+'<span id="notice" role="status"></span></div>')
 }
 function detail(r){
  const s=sources[r.p],c=D.changes[key(r)]
@@ -627,23 +1182,24 @@ function detail(r){
  const baseline=c?.baseline||{}
  const after=c?.date&&s.at?.slice(0,10)>=c.date&&((Date.parse(s.at.slice(0,10))-Date.parse(c.date))/86400000>=7)
  const due=c?.date?new Date(Date.parse(c.date)+7*86400000).toISOString().slice(0,10):''
- const follow=c?'<p>上线 '+esc(c.date)+' · 复查 '+esc(due)+' · '+esc(c.status||'观察中')+'</p>'+table(['窗口','曝光','上手率','人均秒'],[['上线前 7 天',fmt(baseline.impressions),pct(rate(baseline)),fmt(baseline.mean)],['当前 7 天',fmt(r.periods[7]?.impressions),pct(rate(r.periods[7]||{})),fmt(r.periods[7]?.mean)]])+'<p>'+esc(c.result||(after?'已到复查时间，核对完整窗口和样本量。':'等待完整的上线后 7 天。'))+'</p>':''
- modal(r.title,'<p class="sub">'+esc(r.p)+' · '+esc(r.id)+' · '+date(s)+' '+ref(r.link)+'</p>'+Object.entries(r.periods).map(([d,v])=>'<details '+(d===day||Object.keys(r.periods).length===1?'open':'')+'><summary>'+esc(periods[d]||d)+'</summary>'+metrics(v,isSocialKey(r.p)?[['曝光',fmt(v.impressions)],['观看',fmt(v.views)],['点赞',fmt(v.likes)],['评论',fmt(v.comments)],['转发',fmt(v.shares)],['试玩点击',fmt(v.clicks)]]:fields(v))+(isSocialKey(r.p)?'':'<small>加载失败 '+fmt(v.fails)+' · 分享面板打开 '+fmt(v.shareOpens)+' · 复制链接 '+fmt(v.shareCopies)+'</small>')+'</details>').join('')+'<p>'+esc(r.note||'')+'</p>'+ (r.feedbackVerified===true&&r.feedback?'<p>玩家反馈（已核实）　'+esc(r.feedback)+'</p>':'')+related.map(x=>action('同款 · '+esc(x.p),'detail:'+items.indexOf(x))).join('')+(r.action?'<h3>建议试改</h3><p>'+esc(r.action)+'</p><p>'+esc(r.cost)+(r.review?' · '+reviewText(r):'')+'</p><p>'+esc(r.target)+'</p>'+follow+'<div class="tools">'+action('交给助手','send:'+items.indexOf(r),'cta')+action('记录上线','log:'+items.indexOf(r))+'</div>':''))
+ const follow=c?'<p>'+tr('上线 ')+esc(c.date)+tr(' · 复查 ')+esc(due)+' · '+esc(tr(c.status)||tr('观察中'))+'</p>'+table([tr('窗口'),tr('曝光'),tr('上手率'),tr('人均秒')],[[tr('上线前 7 天'),fmt(baseline.impressions),pct(rate(baseline)),fmt(baseline.mean)],[tr('当前 7 天'),fmt(r.periods[7]?.impressions),pct(rate(r.periods[7]||{})),fmt(r.periods[7]?.mean)]])+'<p>'+esc(c.result||(after?tr('已到复查时间，核对完整窗口和样本量。'):tr('等待完整的上线后 7 天。')))+'</p>':''
+ modal(sample(r.title),'<p class="sub">'+esc(platformLabel(r.p))+' · '+esc(r.id)+' · '+date(s)+' '+ref(r.link)+'</p>'+Object.entries(r.periods).map(([d,v])=>'<details '+(d===day||Object.keys(r.periods).length===1?'open':'')+'><summary>'+esc(tr(periods[d])||d)+'</summary>'+metrics(v,isSocialKey(r.p)?[[tr('曝光'),fmt(v.impressions)],[tr('观看'),fmt(v.views)],[tr('点赞'),fmt(v.likes)],[tr('评论'),fmt(v.comments)],[tr('转发'),fmt(v.shares)],[tr('试玩点击'),fmt(v.clicks)]]:fields(v))+(isSocialKey(r.p)?'':'<small>'+tr('加载失败 ')+fmt(v.fails)+tr(' · 分享面板打开 ')+fmt(v.shareOpens)+tr(' · 复制链接 ')+fmt(v.shareCopies)+'</small>')+'</details>').join('')+'<p>'+esc(statusText(r.note||''))+'</p>'+ (r.feedbackVerified===true&&r.feedback?'<p>'+tr('玩家反馈（已核实）　')+esc(sample(r.feedback))+'</p>':'')+related.map(x=>action(tr('同款 · ')+esc(platformLabel(x.p)),'detail:'+items.indexOf(x))).join('')+(r.action?'<h3>'+tr('建议试改')+'</h3><p>'+esc(tr(r.action))+'</p><p>'+esc(tr(r.cost))+(r.review?' · '+reviewText(r):'')+'</p><p>'+esc(tr(r.target))+'</p>'+follow+'<div class="tools">'+action(tr('交给助手'),'send:'+items.indexOf(r),'cta')+action(tr('记录上线'),'log:'+items.indexOf(r))+'</div>':''))
 }
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;matrix()}})
 document.addEventListener('change',e=>{if(e.target.id==='platform')platform=e.target.value;if(e.target.id==='sort')sort=e.target.value;if($('matrix'))matrix()})
-$('sync').onclick=()=>demo?(view=5,render()):Object.keys(live).length===1&&live[TAP]?connect(0):send('/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。')
+$('sync').onclick=()=>demo||real.liveMode?(view=5,render()):Object.keys(live).length===1&&live[TAP]?connect(0):send(tr('/game-ops 刷新我的游戏运营看板，核对已连接账号并更新运营建议。'))
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-act]')
  if(!button)return
  const [op,index]=button.dataset.act.split(':'),r=items[index],p=D.plans[index]
+ if(op==='saveXhs')await saveXhs(button)
  if(op==='connect')connect(Number(index))
  if(op==='notify')await notifyAgent(index)
  if(['tapStart','tapRenew','tapCheck'].includes(op)){
   clearTimeout(checkTimer)
   await tapRequest(++generation,op==='tapCheck'?null:{index:0,renew:op==='tapRenew'})
  }
- if(demo&&['record','log','send','draft'].includes(op)){modal('当前为示例预览','<p>示例用于体验翻卡，不能写入你的个人记录。请先在发布平台连接自己的账号。</p>'+action('选择平台','tab:5','cta'));return}
+ if(demo&&['record','log','send','draft'].includes(op)){modal(tr('当前为示例预览'),'<p>'+tr('示例用于体验翻卡，不能写入你的个人记录。请先在发布平台连接自己的账号。')+'</p>'+action(tr('选择平台'),'tab:5','cta'));return}
  if(op==='tab'&&$('modal').open)$('modal').close()
  if(op==='tab'){view=Number(index);if(view===0)platform='';render()}
  if(op==='platform'){
@@ -662,21 +1218,44 @@ document.addEventListener('click',async e=>{
  if(op==='days'){day=index;render()}
  if(op==='detail')detail(r)
  if(op==='close')$('modal').close()
- if(op==='record')send('/game-ops 记录一条已发布的游戏内容。请核实帖子链接、发布时间、账号和对应游戏，安排发后 24 小时复盘。')
- if(op==='post')modal(p.title,'<p>'+esc(p.when)+' · '+esc(p.platform)+'</p><p>'+esc(p.action)+'</p><pre>'+esc(p.copy)+'</pre><div class="row">'+action('交给助手','draft:'+index,'cta')+'</div>')
- if(op==='draft')send('/game-ops 请准备 '+p.platform+' 的《'+p.title+'》素材和配文。'+p.action+'\n'+p.copy+'\n请核对发帖时间，给出两条可互动的原帖链接和回复草稿，等我确认。')
- if(op==='log')send('/game-ops 记录 '+r.p+'《'+r.title+'》的调整，核实上线时间和上线前 7 天基线。'+r.action)
+ if(op==='record')send(tr('/game-ops 记录一条已发布的游戏内容。请核实帖子链接、发布时间、账号和对应游戏，安排发后 24 小时复盘。'))
+ if(op==='post')modal(sample(p.title),'<p>'+esc(p.when)+' · '+esc(platformLabel(p.platform))+'</p><p>'+esc(sample(p.action))+'</p><pre>'+esc(sample(p.copy))+'</pre><div class="row">'+action(tr('交给助手'),'draft:'+index,'cta')+'</div>')
+ if(op==='draft')send(tr('/game-ops 请准备 ')+platformLabel(p.platform)+tr(' 的《')+p.title+tr('》素材和配文。')+p.action+'\n'+p.copy+tr('\n请核对发帖时间，给出两条可互动的原帖链接和回复草稿，等我确认。'))
+ if(op==='log')send(tr('/game-ops 记录 ')+platformLabel(r.p)+tr('《')+r.title+tr('》的调整，核实上线时间和上线前 7 天基线。')+tr(r.action||''))
  if(op==='send'){
   const m=r.periods[7]||{}
-  send('/game-ops 请为 '+r.p+'《'+r.title+'》准备改版草稿。'+r.link+'\n截至 '+sources[r.p].through+'，近 7 天曝光 '+fmt(m.impressions)+'，上手率 '+pct(rate(m))+'，玩家 '+fmt(m.players)+'，人均 '+fmt(m.mean)+' 秒。'+r.action+' '+r.target+' 先给我可试玩版本。')
+  send(tr('/game-ops 请为 ')+platformLabel(r.p)+tr('《')+r.title+tr('》准备改版草稿。')+r.link+tr('\n截至 ')+sources[r.p].through+tr('，近 7 天曝光 ')+fmt(m.impressions)+tr('，上手率 ')+pct(rate(m))+tr('，玩家 ')+fmt(m.players)+tr('，人均 ')+fmt(m.mean)+tr(' 秒。')+tr(r.action||'')+' '+tr(r.target||'')+tr(' 先给我可试玩版本。'))
  }
  if(op==='copy'){
   $('msg').select()
-  try{await navigator.clipboard.writeText($('msg').value);$('notice').textContent='已复制'}catch{ $('notice').textContent='请按 ⌘C 或 Ctrl+C 复制选中的文字' }
+  try{await navigator.clipboard.writeText($('msg').value);$('notice').textContent=tr('已复制')}catch{ $('notice').textContent=tr('请按 ⌘C 或 Ctrl+C 复制选中的文字') }
  }
 })
+$('language').onclick=()=>{
+ const flipped=[...document.querySelectorAll('.game-card.flipped')].map(el=>[el.dataset.id,el.querySelector('.back').scrollTop])
+ lang=lang==='en'?'zh':'en'
+ try{localStorage.setItem('game-ops.language',lang)}catch{}
+ languageHeader()
+ render()
+ for(const [id,y] of flipped){
+  const card=document.querySelector('.game-card[data-id="'+id+'"]')
+  if(!card)continue
+  card.querySelector('.front').click()
+  card.querySelector('.back').scrollTop=y
+ }
+}
+languageHeader()
 render()
-if(real.bridge&&location.hash==='#tap')connect(0)
+if(real.bridge){
+ if(location.hash==='#tap')connect(0)
+ if(location.hash==='#social'||location.hash==='#tools'){
+  view=location.hash==='#social'?4:0
+  render()
+  $('health').prepend(tr('小红书已导入 · '))
+  history.replaceState(null,'',location.pathname)
+ }
+ watchBoard()
+}
 </script>
 </html>
 

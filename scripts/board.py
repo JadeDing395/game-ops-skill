@@ -229,6 +229,7 @@ def main():
     parser.add_argument("command", choices=["tap-sync", "connect", "init", "update", "status", "render", "actions"])
     parser.add_argument("--profile", required=True)
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--live", action="store_true", help="打开自动更新的本机看板")
     parser.add_argument("--taptap", action="store_true", help="直接打开 TapTap Play 导入页")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", args.profile):
@@ -280,7 +281,7 @@ def main():
         return
     if args.command == "connect":
         from connect import choose
-        result = choose(root, render_page(data, bridge=True), CHANNELS, args.taptap)
+        result = choose(root, render_page(data, bridge=True), CHANNELS, args.taptap, live=args.live)
         print(encode({"page": str(page), **result}))
         return
     print(encode({"page": str(page), "sources": {k: {f: v.get(f) for f in ("account", "at", "through", "error")} for k,v in state["sources"].items()}}))

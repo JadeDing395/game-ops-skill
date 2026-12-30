@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>开始使用 · Game Ops</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ec;color:#25221e;font:16px/1.75 system-ui,"PingFang SC",sans-serif}main{margin:4vh auto;max-width:935px;padding:24px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cbc5bb;padding:14px 0 23px}header strong{font-size:24px;letter-spacing:-1px}a{color:inherit;text-underline-offset:4px}header a{background:#24201d;color:white;text-decoration:none;padding:8px 16px;border-radius:10px}h1{font:600 clamp(26px,4vw,43px)/1.32 Georgia,"Songti SC",serif;margin:40px 0 8px}p{margin:5px 0 17px;color:#554f47}section{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:25px 0}article{background:#fffdfa;border-radius:18px;border:1px solid #ded8d0;padding:24px}em{font:600 14px system-ui;letter-spacing:1px;color:#934e31}h2{font-size:21px;margin:6px 0}ol{padding-left:22px}li{margin-bottom:12px}code,blockquote{background:#eee9e1;padding:3px 6px;border-radius:6px;overflow-wrap:anywhere}blockquote{padding:12px 16px;margin:0}footer{font-size:13px;color:#686059;padding:20px 0}details{border-bottom:1px solid #d0c8bf;padding:16px 0}summary{font-weight:bold;cursor:pointer}@media(max-width:690px){section{grid-template-columns:1fr}main{margin:auto;padding:16px}}
+</style>
+<main><header><strong>Game Ops</strong><a href="Start.html">English</a><a href="assets/index.html">先翻翻示例卡 ↗</a></header>
+<h1>小红书已经登录了？<br>沿用那个浏览器就好。</h1>
+<p>先解压整个安装包。只想看看界面，点右上角就行。要同步自己的账号，下面两种方式选一种。</p>
+<section><article><em>01　已有 WorkBuddy</em><h2>让助手读取已登录的标签页</h2>
+<ol><li>在 WorkBuddy 的「技能 → 添加技能 → 上传技能」选择原始 <code>game-ops.zip</code>。如已安装旧版，请更新后新建本机任务。</li><li>到「设置 → 智能体 → 浏览器操控」，为已登录小红书的 Chrome 或 Edge 安装 WorkBuddy 扩展。在浏览器工具栏确认它已连接。</li><li>在已登录的浏览器打开<a href="https://creator.xiaohongshu.com/new/home" rel="noreferrer" target="_blank">创作中心</a>，把下面这句话发给助手。</li></ol>
+<blockquote>用 game-ops 同步小红书。复用已登录的独立浏览器标签页，不要打开右侧栏。核对账号后写入本机 private 档案。</blockquote></article>
+<article><em>02　希望直接在看板操作</em><h2>让浏览器把数据送回看板</h2>
+<ol><li>在 Chrome 地址栏打开 <code>chrome://extensions</code>，Edge 用 <code>edge://extensions</code>。开启开发者模式，选「加载已解压的扩展程序」，选择本包的 <code>xhs-browser</code> 文件夹。仅在信任来源时加载。</li><li>双击 <b>GameOps.command</b>（Mac）或 <b>GameOps.cmd</b>（Windows）。需要 Python 3.9+。保留启动窗口。</li><li>在新看板的「发布平台」中选择「小红书」或「小红书小工具」，打开连接弹窗。保持停留在看板页，点击浏览器工具栏里的 <b>Game Ops · 小红书同步</b> 扩展。</li><li>等创作中心打开，若登录仍有效就无需扫码。回到看板核对账号和数据，点「确认导入」。</li></ol></article></section>
+<details open><summary>同步完，看板怎么自动更新？</summary><p>双击 GameOps 启动文件打开的本机看板会自动检查同一档案的新数据。助手写入后等几秒即可。离线示例不会刷新。单纯登录官网不会开始采集，扩展只在点击后工作。</p></details>
+<details><summary>两个账号怎么切换？可以同步哪些数据？</summary><p>在对应的浏览器用户配置里打开本机看板，每次确认账号再导入。内容账号读取首页笔记概览，小工具读取可见的已发布作品和列表累计人数。逐篇笔记和工具详细指标请用助手同步。</p></details>
+<details><summary>启动失败或需要导入 TapTap Play？</summary><p>在解压后的文件夹中打开终端，运行 <code>python3 -B scripts/board.py connect --profile private --live</code>，Windows 用 <code>py -3</code> 替代 python3。TapTap Play 使用单独的 TapTap 启动文件，还需 Node.js 18+，授权前请仔细核对官方工具的发布权限。详见 <a href="INSTALL.zh-CN.md">安装说明</a>。</p></details>
+<footer><span>© 2026 JadeDing395 · <a href="LICENSE">自用许可</a></span><span>请勿分享个人看板、档案或本机连接地址</span></footer></main></html>

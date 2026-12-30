@@ -1,0 +1,17 @@
+{
+  "name": {
+    "message": "Game Ops · 小红书同步"
+  },
+  "description": {
+    "message": "在本机看板点击扩展，读取本次打开的小红书创作首页或已发布小工具，确认后仅写入本机。"
+  },
+  "title": {
+    "message": "在 Game Ops 连接页点我，同步小红书"
+  },
+  "openBoard": {
+    "message": "请先在本机看板打开小红书的连接弹窗"
+  },
+  "selectSource": {
+    "message": "请在发布平台中选择小红书，再点扩展"
+  }
+}

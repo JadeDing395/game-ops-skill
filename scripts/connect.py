@@ -9,14 +9,30 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import board
 import tap_import
+import xhs
+import sqlite3
 
 
-def choose(root, html, channels, focus=False, timeout=1200):
+def choose(root, html, channels, focus=False, timeout=1200, live=False):
     path = "/" + secrets.token_urlsafe(24)
     state = {"phase":"idle"}
     result = {"selection":None, "synced":False}
     lock = threading.RLock()
     finished = threading.Event()
+
+    def revision():
+        st = (root / "state.json").stat()
+        return f"{st.st_mtime_ns}-{st.st_ino}-{st.st_size}"
+
+    def current(imported=False):
+        for _ in range(4):
+            before=revision()
+            snapshot=json.loads((root / "state.json").read_text(encoding="utf-8"))
+            if revision()==before:
+                data={**snapshot,"channels":channels,"imported":imported,"liveMode":live,
+                      "revision":before,"history":{}}
+                return board.render_page(data, bridge=True).encode("utf-8")
+        raise OSError("正在更新，请重新载入")
 
     def report(phase, message, **extra):
         nonlocal state
@@ -62,22 +78,33 @@ def choose(root, html, channels, focus=False, timeout=1200):
             if self.headers.get("Host") != host:
                 return self.reply(403)
             if self.path == path:
-                return self.reply(200, html.encode("utf-8"))
+                return self.reply(200, current())
+            if self.path == path + "/revision":
+                return self.reply(200,json.dumps({"revision":revision()}).encode(),"application/json")
             if self.path == path + "/status":
                 return self.status()
             if self.path == path + "/board" and result["synced"]:
-                snapshot = json.loads((root / "state.json").read_text(encoding="utf-8"))
-                data = {**snapshot, "channels":channels, "imported":True, "history":{}}
-                self.reply(200, board.render_page(data, bridge=True).encode("utf-8"))
-                return
+                return self.reply(200,current(imported=True))
             return self.reply(404)
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path != path or
+            if (self.headers.get("Host") != host or self.path not in (path, path + "/xhs") or
                     self.headers.get("Origin") != origin or self.headers.get_content_type() != "application/json"):
                 return self.reply(403)
             try:
                 size = int(self.headers.get("Content-Length", "0"))
+                if self.path == path + "/xhs":
+                    if not 0 < size <= 131072:
+                        return self.reply(400)
+                    try:
+                        data=json.loads(self.rfile.read(size))
+                        answer=xhs.apply(root,data)
+                    except (KeyError, TypeError, ValueError, OverflowError, AttributeError, RecursionError) as exc:
+                        reason=str(exc) if type(exc) is ValueError else "无法确认小红书数据，请重新读取"
+                        answer={"ok":False,"message":reason[:120]}
+                    except (OSError,sqlite3.Error):
+                        answer={"ok":False,"message":"本机档案正忙或无法写入，请稍后重试。"}
+                    return self.reply(200,json.dumps(answer).encode(),"application/json")
                 if not 0 < size < 100:
                     return self.reply(400)
                 data = json.loads(self.rfile.read(size))
@@ -93,7 +120,7 @@ def choose(root, html, channels, focus=False, timeout=1200):
                         report("working", "正在检查本机授权…")
                         threading.Thread(target=worker, args=(data.get("renew", False),), daemon=True).start()
                     return self.status()
-                if focus or state["phase"] not in ("idle","error"):
+                if live or focus or state["phase"] not in ("idle","error"):
                     return self.reply(409)
                 result["selection"] = channels[index][0]
                 self.reply(204)
@@ -103,6 +130,8 @@ def choose(root, html, channels, focus=False, timeout=1200):
         host = "127.0.0.1:" + str(server.server_port)
         origin = "http://" + host
         url = origin + path + ("#tap" if focus else "")
+        if live:
+            timeout = 8 * 3600
         deadline = time.monotonic() + timeout
         print(json.dumps({"localUrl":url, "expiresIn":timeout}), flush=True)
         try:

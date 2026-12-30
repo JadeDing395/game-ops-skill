@@ -1,3 +1,4 @@
 interface:
-  display_name: "游戏运营看板"
-  short_description: "同步个人游戏与社交账号数据，查看玩家评价并跟踪优化效果"
+  display_name: "Game Ops"
+  short_description: "Compare game stats and track experiments across platforms"
+  default_prompt: "Use $game-ops to open the demo and walk me through connecting a platform."
